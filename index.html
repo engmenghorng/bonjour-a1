@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bonjour et bienvenue ! A1.1 — French • English • ភាសាខ្មែរ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Nokora (for crisp Khmer script rendering) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nokora:wght@400;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F5F3EE',
+            card: '#FFFFFF',
+            french: '#1D4ED8',
+            frenchLight: '#EFF6FF',
+            ink: '#2C2421',
+            muted: '#57534E',
+            amberAccent: '#B45309',
+            amberLight: '#FEF3C7',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Nokora', 'sans-serif'],
+            khmer: ['Nokora', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .khmer-text {
+      font-family: 'Nokora', 'Inter', sans-serif;
+      line-height: 1.65;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.2); opacity: 0; }
+      100% { transform: scale(1.2); opacity: 0; }
+    }
+    .mic-recording::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      background: rgba(225, 29, 72, 0.45);
+      animation: pulseRing 1.3s infinite;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-sans antialiased selection:bg-french selection:text-white min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Global Voice Controls -->
+  <header class="sticky top-0 z-30 bg-card/95 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-french text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+              FR
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-ink leading-tight">
+                Bonjour et bienvenue ! <span class="text-french text-xs font-semibold bg-frenchLight px-2 py-0.5 rounded-full ml-1">A1.1 Voice Edition</span>
+              </h1>
+              <p class="text-xs text-muted khmer-text">សៀវភៅសិក្សាភាសាបារាំង • អង់គ្លេស • ខ្មែរ</p>
+            </div>
+          </div>
+
+          <!-- Mobile Quick Actions -->
+          <div class="flex items-center gap-1.5 lg:hidden">
+            <button
+              onclick="selectTab('tutor')"
+              class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold bg-french text-white shadow-sm"
+            >
+              <span>🎙️</span>
+              <span>AI Tutor</span>
+            </button>
+            <button
+              id="mobileToggleBtn"
+              onclick="toggleGlobalTranslations()"
+              class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold bg-stone-100 text-ink"
+            >
+              <span id="mobileEyeIcon">👁️</span>
+              <span id="mobileToggleLabel">Hide</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Voice Studio Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Search Bar -->
+          <div class="relative flex-1 min-w-[180px] sm:w-56">
+            <span class="absolute inset-y-0 left-3 flex items-center text-muted pointer-events-none">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </span>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Search FR, EN, ខ្មែរ..."
+              oninput="handleSearch(this.value)"
+              class="w-full pl-9 pr-7 py-2 rounded-xl bg-canvas border border-stone-200 text-xs sm:text-sm text-ink placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-french/30 focus:border-french transition khmer-text"
+            />
+            <button
+              id="clearSearchBtn"
+              onclick="clearSearch()"
+              class="hidden absolute inset-y-0 right-2 flex items-center text-stone-400 hover:text-ink text-xs font-bold"
+            >
+              ✕
+            </button>
+          </div>
+
+          <!-- French Voice Selector Dropdown -->
+          <div class="flex items-center gap-1.5 bg-canvas border border-stone-200 rounded-xl px-2.5 py-1.5">
+            <span class="text-xs font-semibold text-french">🇫🇷 Voice:</span>
+            <select
+              id="voiceSelect"
+              onchange="handleVoiceChange(this.value)"
+              class="bg-transparent text-xs font-medium text-ink focus:outline-none max-w-[130px] sm:max-w-[165px] truncate cursor-pointer"
+              title="Choose French Voice"
+            >
+              <option value="">Auto (fr-FR)</option>
+            </select>
+          </div>
+
+          <!-- Global Speed Toggle -->
+          <button
+            id="speedBtn"
+            onclick="toggleSpeechRate()"
+            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-frenchLight text-french hover:bg-blue-100 transition cursor-pointer"
+            title="Default Speech Speed"
+          >
+            <span>🔊</span>
+            <span id="speedLabel">1.0x</span>
+          </button>
+
+          <!-- Study Mode Toggle (Desktop) -->
+          <button
+            id="desktopToggleBtn"
+            onclick="toggleGlobalTranslations()"
+            class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200/80 text-ink border border-stone-200/80 transition cursor-pointer"
+          >
+            <span id="desktopEyeIcon">👁️</span>
+            <span id="desktopToggleLabel">Self-Test (Hide EN/KM)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 flex flex-col lg:flex-row gap-6">
+
+    <!-- Sidebar / Horizontal Lesson Tabs -->
+    <aside class="lg:w-72 shrink-0">
+      <div class="lg:sticky lg:top-24 space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-muted">Curriculum &amp; Tools</span>
+          <span class="text-xs font-semibold text-french bg-frenchLight px-2 py-0.5 rounded-full">A1.1</span>
+        </div>
+
+        <!-- Scrollable container on mobile, vertical list on desktop -->
+        <nav id="lessonNav" class="flex lg:flex-col gap-2 overflow-x-auto pb-2 lg:pb-0 no-scrollbar">
+          <!-- Populated dynamically by JS -->
+        </nav>
+
+        <!-- Audio Capabilities Info Card (Desktop) -->
+        <div class="hidden lg:block bg-card rounded-2xl p-4 border border-stone-200/70 shadow-sm mt-3 space-y-2">
+          <div class="flex items-center gap-2 text-xs font-bold text-amberAccent uppercase tracking-wider">
+            <span>🎧 Voice &amp; Mic Features</span>
+          </div>
+          <ul class="text-xs text-muted space-y-1.5 leading-relaxed">
+            <li>• <strong class="text-french">🔊 1.0x / 🐢 0.7x</strong>: Native French pronunciation on every card.</li>
+            <li>• <strong class="text-ink">🎤 Speak</strong>: Practice speaking &amp; check accuracy with your mic.</li>
+            <li>• <strong class="text-ink">🇰🇭 / 🇬🇧 Audio</strong>: Listen to English &amp; Khmer meanings.</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main id="mainContent" class="flex-1 min-w-0 space-y-6">
+      <!-- Populated dynamically by JS -->
+    </main>
+
+  </div>
+
+  <!-- Toast / Status Banner -->
+  <div
+    id="toastBanner"
+    class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-ink text-white px-4 py-3 rounded-2xl shadow-lg text-sm font-medium transition-all max-w-sm"
+  >
+    <span id="toastIcon">🔊</span>
+    <span id="toastMessage" class="khmer-text">Playing French pronunciation...</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE TRILINGUAL CURRICULUM DATA (FRENCH + IPA + ENGLISH + KHMER + DIALOGUES)
+    // =========================================================================
+    const LESSONS = [
+      {
+        id: 1,
+        number: "Leçon 1",
+        title: "Bonjour !",
+        enTitle: "Hello!",
+        kmTitle: "សួស្តី!",
+        phonetics: {
+          title: "Les sons [y] (u) et [u] (ou)",
+          enDesc: "[y] (written 'u'): Round your lips tightly forward like whistling. [u] (written 'ou'): Round your lips and pull your tongue back like English 'oo' in food.",
+          kmDesc: "សំឡេង [y] (អក្សរ u)៖ ធ្វើមាត់មូលតូចទៅមុខ ហើយអណ្តាតនៅខាងមុខ។ សំឡេង [u] (អក្សរ ou)៖ ធ្វើមាត់មូល ហើយទាញអណ្តាតទៅក្រោយ (ដូចសំឡេង អ៊ូ)។",
+          examples: ["tu / vous", "salut / bonjour", "bienvenue / écoutez"]
+        },
+        vocabulary: [
+          { fr: "Bonjour", ipa: "/bɔ̃.ʒuʁ/", en: "Hello / Good morning", km: "សួស្តី / អរុណសួស្តី", tag: "Formal & Informal" },
+          { fr: "Bonsoir", ipa: "/bɔ̃.swaʁ/", en: "Good evening", km: "សាយ័ណ្ហសួស្តី", tag: "Evening" },
+          { fr: "Salut", ipa: "/sa.ly/", en: "Hi / Bye", km: "សួស្តី / លាហើយ", tag: "Informal (Friends)" },
+          { fr: "Au revoir", ipa: "/o ʁə.vwaʁ/", en: "Goodbye", km: "លាហើយ", tag: "Formal & Informal" },
+          { fr: "Monsieur / Madame", ipa: "/mə.sjø/ • /ma.dam/", en: "Sir (Mr.) / Madam (Mrs., Ms.)", km: "លោក / លោកស្រី ឬ អ្នកស្រី", tag: "Polite Titles" },
+          { fr: "Merci", ipa: "/mɛʁ.si/", en: "Thank you", km: "អរគុណ", tag: "Politeness" },
+          { fr: "Oui / Non", ipa: "/wi/ • /nɔ̃/", en: "Yes / No", km: "បាទ ឬ ចាស / ទេ", tag: "Answers" },
+          { fr: "Bien / Très bien", ipa: "/bjɛ̃/ • /tʁɛ bjɛ̃/", en: "Well / Very well", km: "សុខសប្បាយ / សុខសប្បាយណាស់", tag: "Condition" },
+          { fr: "Le matin / Le soir", ipa: "/lə ma.tɛ̃/ • /lə swaʁ/", en: "Morning / Evening", km: "ពេលព្រឹក / ពេលល្ងាច", tag: "Time of Day" }
+        ],
+        phrases: [
+          { fr: "Comment allez-vous ?", ipa: "/kɔ.mɑ̃ ta.le vu/", en: "How are you? (Formal)", km: "តើលោក/លោកស្រីសុខសប្បាយជាទេ?", tag: "Formal Question" },
+          { fr: "Bien, merci. Et vous ?", ipa: "/bjɛ̃ mɛʁ.si e vu/", en: "Well, thank you. And you?", km: "សុខសប្បាយ អរគុណ។ ចុះលោក/លោកស្រីវិញ?", tag: "Formal Reply" },
+          { fr: "Salut, ça va ?", ipa: "/sa.ly sa va/", en: "Hi, how are you? / Are you okay?", km: "សួស្តី សុខសប្បាយទេ?", tag: "Informal Question" },
+          { fr: "Oui, et toi ?", ipa: "/wi e twa/", en: "Yes, and you?", km: "បាទ/ចាស ចុះអ្នកវិញ?", tag: "Informal Reply" }
+        ],
+        dialogues: [
+          {
+            title: "Dialogue 1 : Entre amis (Informal)",
+            lines: [
+              { speaker: "Alice", fr: "Salut Julie, ça va ?", en: "Hi Julie, how are you?", km: "សួស្តី ជូលី សុខសប្បាយទេ?" },
+              { speaker: "Julie", fr: "Salut Alice, ça va, et toi ?", en: "Hi Alice, I'm good, and you?", km: "សួស្តី អាលីស សុខសប្បាយ ចុះអ្នកវិញ?" },
+              { speaker: "Alice", fr: "Oui, très bien !", en: "Yes, very well!", km: "ចាស សុខសប្បាយណាស់!" }
+            ]
+          },
+          {
+            title: "Dialogue 2 : Au bureau (Formal)",
+            lines: [
+              { speaker: "Paul", fr: "Bonjour madame, comment allez-vous ?", en: "Hello madam, how are you?", km: "សួស្តីលោកស្រី តើលោកស្រីសុខសប្បាយជាទេ?" },
+              { speaker: "Mme Roux", fr: "Bonjour monsieur, bien, merci. Et vous ?", en: "Hello sir, well, thank you. And you?", km: "សួស្តីលោក សុខសប្បាយ អរគុណ។ ចុះលោកវិញ?" },
+              { speaker: "Paul", fr: "Très bien, merci. Au revoir madame !", en: "Very well, thank you. Goodbye madam!", km: "សុខសប្បាយណាស់ អរគុណ។ លាហើយលោកស្រី!" }
+            ]
+          }
+        ],
+        grammar: [
+          {
+            rule: "Tu ou Vous ? (Informal vs. Formal 'You')",
+            en: "Use 'vous' (and 'Et vous ?') for formal situations (teachers, strangers, elders, workplace). Use 'tu' (and 'Et toi ?') for friends, family, and classmates.",
+            km: "ប្រើ 'vous' (និង 'Et vous ?') សម្រាប់ស្ថានភាពផ្លូវការ (គ្រូបង្រៀន មនុស្សមិនស្គាល់គ្នា មនុស្សចាស់)។ ប្រើ 'tu' (និង 'Et toi ?') សម្រាប់មិត្តភក្តិ គ្រួសារ និងមិត្តរួមថ្នាក់។",
+            examples: ["Bonjour madame, comment allez-vous ?", "Salut Julie, ça va ? — Oui, et toi ?"]
+          }
+        ],
+        culture: {
+          title: "Faire la bise & Serrer la main (Greeting Customs)",
+          en: "In France, friends and family greet with 'la bise' (light cheek kisses: 2 in Paris, 1 in Brest, 3 in Lyon/Switzerland/Luxembourg, 1 in Belgium). In formal contexts or with strangers, people shake hands ('serrer la main').",
+          km: "នៅប្រទេសបារាំង មិត្តភក្តិ និងគ្រួសារស្វាគមន៍គ្នាដោយការថើបថ្ពាល់ស្រាលៗ ('faire la bise'៖ ២ដងនៅប៉ារីស ១ដងនៅប្រេស្ត ៣ដងនៅលីយ៉ុង/ស្វីស)។ ក្នុងស្ថានភាពផ្លូវការ គេចាប់ដៃគ្នា ('serrer la main')។"
+        }
+      },
+      {
+        id: 2,
+        number: "Leçon 2",
+        title: "En cours de français",
+        enTitle: "In French Class",
+        kmTitle: "នៅក្នុងថ្នាក់រៀនភាសាបារាំង",
+        phonetics: {
+          title: "« Un, une » : les sons [ɛ̃] et [yn]",
+          enDesc: "In 'un cahier', the 'n' is nasal [ɛ̃]. Before a vowel ('un étudiant'), the 'n' links smoothly (liaison). In 'une', the 'n' is always clearly pronounced.",
+          kmDesc: "ក្នុងពាក្យ 'un cahier' សំឡេង 'un' ចេញតាមច្រមុះ [ɛ̃]។ នៅមុខស្រៈ ('un étudiant') គេអានភ្ជាប់សំឡេង 'n'។ ចំណែក 'une' គេតែងតែបញ្ចេញសំឡេង 'n' ច្បាស់ជានិច្ច។",
+          examples: ["un stylo / un étudiant", "une table / une étudiante", "un ordinateur / une trousse"]
+        },
+        vocabulary: [
+          { fr: "Écoutez / Répétez", ipa: "/e.ku.te/ • /ʁe.pe.te/", en: "Listen / Repeat", km: "ស្តាប់ / ថាឡើងវិញ", tag: "Consignes" },
+          { fr: "Lisez / Écrivez", ipa: "/li.ze/ • /e.kʁi.ve/", en: "Read / Write", km: "អាន / សរសេរ", tag: "Consignes" },
+          { fr: "Regardez / Parlez", ipa: "/ʁə.gaʁ.de/ • /paʁ.le/", en: "Look / Speak", km: "មើល / និយាយ", tag: "Consignes" },
+          { fr: "Travaillez en groupe", ipa: "/tʁa.va.je ɑ̃ gʁup/", en: "Work in groups", km: "ធ្វើការជាក្រុម", tag: "Consignes" },
+          { fr: "Cochez / Soulignez / Entourez", ipa: "/kɔ.ʃe/ • /su.li.ɲe/", en: "Tick / Underline / Circle", km: "គូសធីក / គូសបន្ទាត់ពីក្រោម / គូសរង្វង់", tag: "Consignes" },
+          { fr: "Un cahier / Un livre", ipa: "/œ̃ ka.je/ • /œ̃ livʁ/", en: "A notebook / A book", km: "សៀវភៅសរសេរ / សៀវភៅពុម្ព", tag: "Objets (m.)" },
+          { fr: "Un stylo / Un ordinateur / Un tableau", ipa: "/œ̃ sti.lo/ • /œ̃ nɔʁ.di.na.tœʁ/", en: "A pen / A computer / A board", km: "ប៊ិក / កុំព្យូទ័រ / ក្តារខៀន", tag: "Objets (m.)" },
+          { fr: "Une table / Une chaise / Une trousse", ipa: "/yn tabl/ • /yn ʃɛz/", en: "A table / A chair / A pencil case", km: "តុ / កៅអី / កាបូបដាក់ប៊ិក", tag: "Objets (f.)" },
+          { fr: "Un professeur / Une étudiante", ipa: "/œ̃ pʁɔ.fɛ.sœʁ/ • /y.ne.ty.djɑ̃t/", en: "A teacher / A female student", km: "គ្រូបង្រៀន / សិស្សស្រី", tag: "Personnes" }
+        ],
+        phrases: [
+          { fr: "Excusez-moi, je ne comprends pas.", ipa: "/ɛk.sky.ze mwa ʒə nə kɔ̃.pʁɑ̃ pa/", en: "Excuse me, I don't understand.", km: "សូមទោស ខ្ញុំមិនយល់ទេ។", tag: "Student Question" },
+          { fr: "Vous pouvez répéter, s'il vous plaît ?", ipa: "/vu pu.ve ʁe.pe.te sil vu plɛ/", en: "Can you repeat, please?", km: "តើអ្នកអាចនិយាយឡើងវិញបានទេ សូមមេត្តា?", tag: "Student Question" },
+          { fr: "Parlez plus fort, s'il vous plaît.", ipa: "/paʁ.le ply fɔʁ sil vu plɛ/", en: "Speak louder, please.", km: "សូមនិយាយឱ្យឮជាងនេះបន្តិច។", tag: "Request" },
+          { fr: "Comment on dit « student » en français ?", ipa: "/kɔ.mɑ̃ ɔ̃ di... ɑ̃ fʁɑ̃.sɛ/", en: "How do you say 'student' in French?", km: "តើពាក្យ 'student' និយាយជាភាសាបារាំងថាម៉េច?", tag: "Vocabulary Help" },
+          { fr: "Comment ça s'écrit ?", ipa: "/kɔ.mɑ̃ sa se.kʁi/", en: "How is that spelled?", km: "តើពាក្យនេះសរសេរយ៉ាងដូចម្តេច?", tag: "Spelling" }
+        ],
+        dialogues: [
+          {
+            title: "Dialogue : En classe de français",
+            lines: [
+              { speaker: "Professeure", fr: "Prenez un cahier et un stylo, et écrivez : « salut ».", en: "Take a notebook and a pen, and write: 'salut'.", km: "យកសៀវភៅសរសេរ និងប៊ិក ហើយសរសេរពាក្យ 'salut'។" },
+              { speaker: "Étudiante", fr: "Excusez-moi madame, comment ça s'écrit ?", en: "Excuse me madam, how is that spelled?", km: "សូមទោសអ្នកគ្រូ តើពាក្យនេះសរសេរយ៉ាងដូចម្តេច?" },
+              { speaker: "Professeure", fr: "S - A - L - U - T. Vous comprenez ?", en: "S - A - L - U - T. Do you understand?", km: "S - A - L - U - T។ តើអ្នកយល់ទេ?" },
+              { speaker: "Étudiante", fr: "Oui, merci madame !", en: "Yes, thank you madam!", km: "ចាស អរគុណអ្នកគ្រូ!" }
+            ]
+          }
+        ],
+        grammar: [
+          {
+            rule: "L'article indéfini : un, une, des (Indefinite Articles)",
+            en: "'un' = masculine singular (un stylo). 'une' = feminine singular (une chaise). 'des' = plural for both genders (des livres, des étudiantes).",
+            km: "'un' ប្រើជាមួយនាមឯកវចនៈភេទប្រុស (un stylo)។ 'une' ប្រើជាមួយនាមឯកវចនៈភេទស្រី (une chaise)។ 'des' ប្រើជាមួយនាមពហុវចនៈទាំងពីរភេទ (des livres)។",
+            examples: ["un étudiant → une étudiante", "des stylos / des trousses"]
+          },
+          {
+            rule: "Les questions sans mot interrogatif (Rising Intonation)",
+            en: "To ask a yes/no question without a question word, raise your voice intonation at the end of the sentence.",
+            km: "ដើម្បីសួរសំណួរដោយគ្មានពាក្យសំណួរ ត្រូវតម្លើងសំឡេងនៅចុងប្រយោគ។",
+            examples: ["Vous comprenez ?", "Je comprends."]
+          }
+        ],
+        culture: {
+          title: "Professeur et étudiants (Classroom Etiquette)",
+          en: "In France, students generally address their teacher as 'vous' and call them 'Monsieur' or 'Madame' (not 'Professeur'). Teachers may say 'tu' or 'vous' to adult students. In Tahiti, students often say 'tu' to teachers!",
+          km: "នៅប្រទេសបារាំង សិស្សជាទូទៅហៅគ្រូថា 'vous' និងហៅថា 'Monsieur' (លោកគ្រូ) ឬ 'Madame' (អ្នកគ្រូ)។ រីឯនៅតាហ៊ីទី (Tahiti) សិស្សអាចប្រើ 'tu' ជាមួយគ្រូបាន។"
+        }
+      },
+      {
+        id: 3,
+        number: "Leçon 3",
+        title: "Je m'appelle Lina",
+        enTitle: "My name is Lina",
+        kmTitle: "ខ្ញុំឈ្មោះ លីណា",
+        phonetics: {
+          title: "La liaison et l'enchaînement consonantique",
+          enDesc: "In liaison, a normally silent final consonant is pronounced before a vowel: 's' and 'x' sound like [z] (deux ans = [døzɑ̃], six ans = [sizɑ̃]).",
+          kmDesc: "ក្នុងការភ្ជាប់សំឡេង (liaison) ព្យញ្ជនៈចុងពាក្យដែលធម្មតាមិនអាន ត្រូវបានបញ្ចេញសំឡេងនៅមុខស្រៈ ហើយអក្សរ 's' និង 'x' បញ្ចេញសំឡេងជា [z]។",
+          examples: ["un an", "deux ans", "vingt ans"]
+        },
+        vocabulary: [
+          { fr: "lundi, mardi, mercredi, jeudi", ipa: "/lœ̃.di maʁ.di mɛʁ.kʁə.di ʒø.di/", en: "Monday, Tuesday, Wednesday, Thursday", km: "ថ្ងៃចន្ទ, អង្គារ, ពុធ, ព្រហស្បតិ៍", tag: "Days 1–4" },
+          { fr: "vendredi, samedi, dimanche", ipa: "/vɑ̃.dʁə.di sam.di di.mɑ̃ʃ/", en: "Friday, Saturday, Sunday", km: "ថ្ងៃសុក្រ, សៅរ៍, អាទិត្យ", tag: "Days 5–7" },
+          { fr: "janvier, février, mars, avril", ipa: "/ʒɑ̃.vje fe.vʁi.je maʁs a.vʁil/", en: "January, February, March, April", km: "មករា, កុម្ភៈ, មីនា, មេសា", tag: "Months 1–4" },
+          { fr: "mai, juin, juillet, août", ipa: "/mɛ ʒɥɛ̃ ʒɥi.jɛ ut/", en: "May, June, July, August", km: "ឧសភា, មិថុនា, កក្កដា, សីហា", tag: "Months 5–8" },
+          { fr: "septembre, octobre, novembre, décembre", ipa: "/sɛp.tɑ̃bʁ ɔk.tɔbʁ nɔ.vɑ̃bʁ de.sɑ̃bʁ/", en: "September, October, November, December", km: "កញ្ញា, តុលា, វិច្ឆិកា, ធ្នូ", tag: "Months 9–12" },
+          { fr: "zéro, un, deux, trois, quatre, cinq", ipa: "/ze.ʁo œ̃ dø tʁwa katʁ sɛ̃k/", en: "Numbers 0 to 5", km: "លេខ ០ ដល់ ៥", tag: "Numbers" },
+          { fr: "six, sept, huit, neuf, dix", ipa: "/sis sɛt ɥit nœf dis/", en: "Numbers 6 to 10", km: "លេខ ៦ ដល់ ១០", tag: "Numbers" },
+          { fr: "onze, douze, treize, quatorze, quinze", ipa: "/ɔ̃z duz tʁɛz ka.tɔʁz kɛ̃z/", en: "Numbers 11 to 15", km: "លេខ ១១ ដល់ ១៥", tag: "Numbers" },
+          { fr: "seize, vingt, vingt et un, trente, trente et un", ipa: "/sɛz vɛ̃ vɛ̃.te.œ̃ tʁɑ̃t/", en: "Numbers 16, 20, 21, 30, 31", km: "លេខ ១៦, ២០, ២១, ៣០, ៣១", tag: "Numbers" }
+        ],
+        phrases: [
+          { fr: "Comment tu t'appelles ?", ipa: "/kɔ.mɑ̃ ty ta.pɛl/", en: "What is your name? (Informal)", km: "តើអ្នកឈ្មោះអ្វី?", tag: "Name (Tu)" },
+          { fr: "Comment vous vous appelez ?", ipa: "/kɔ.mɑ̃ vu vu za.ple/", en: "What is your name? (Formal)", km: "តើលោក/លោកស្រីមានឈ្មោះអ្វី?", tag: "Name (Vous)" },
+          { fr: "Je m'appelle Lina Wang.", ipa: "/ʒə ma.pɛl li.na wɑ̃g/", en: "My name is Lina Wang.", km: "ខ្ញុំឈ្មោះ លីណា វ៉ាង។", tag: "Introduction" },
+          { fr: "Tu as quel âge ? / Vous avez quel âge ?", ipa: "/ty a kɛ.lɑʒ/", en: "How old are you?", km: "តើអ្នកមានអាយុប៉ុន្មាន?", tag: "Age Question" },
+          { fr: "J'ai 26 ans. / Il a 25 ans.", ipa: "/ʒɛ vɛ̃t.si.zɑ̃/", en: "I am 26 years old. / He is 25.", km: "ខ្ញុំមានអាយុ ២៦ ឆ្នាំ។ / គាត់មានអាយុ ២៥ ឆ្នាំ។", tag: "Age Answer" }
+        ],
+        dialogues: [
+          {
+            title: "Dialogue : À la bibliothèque (Making Friends)",
+            lines: [
+              { speaker: "Élodie", fr: "Salut ! Comment tu t'appelles ?", en: "Hi! What is your name?", km: "សួស្តី! តើអ្នកឈ្មោះអ្វី?" },
+              { speaker: "Jillian", fr: "Salut, je m'appelle Jillian. Et toi ?", en: "Hi, my name is Jillian. And you?", km: "សួស្តី ខ្ញុំឈ្មោះ ជីលៀន។ ចុះអ្នកវិញ?" },
+              { speaker: "Élodie", fr: "Je m'appelle Élodie. Tu as quel âge ?", en: "My name is Élodie. How old are you?", km: "ខ្ញុំឈ្មោះ អេឡូឌី។ តើអ្នកមានអាយុប៉ុន្មាន?" },
+              { speaker: "Jillian", fr: "J'ai 21 ans. Et toi ?", en: "I am 21 years old. And you?", km: "ខ្ញុំមានអាយុ ២១ ឆ្នាំ។ ចុះអ្នកវិញ?" },
+              { speaker: "Élodie", fr: "J'ai 24 ans.", en: "I am 24 years old.", km: "ខ្ញុំមានអាយុ ២៤ ឆ្នាំ។" }
+            ]
+          }
+        ],
+        grammar: [
+          {
+            rule: "Le verbe s'appeler (To be called / named)",
+            en: "je m'appelle, tu t'appelles, il/elle s'appelle, nous nous appelons, vous vous appelez, ils/elles s'appellent.",
+            km: "កិរិយាសព្ទ s'appeler (មានឈ្មោះថា)៖ je m'appelle (ខ្ញុំឈ្មោះ), tu t'appelles (អ្នកឈ្មោះ), il/elle s'appelle (គាត់ឈ្មោះ)។",
+            examples: ["Je m'appelle Élodie.", "Ils s'appellent Tom et Kamel."]
+          },
+          {
+            rule: "Le verbe avoir (To have — used for age!)",
+            en: "j'ai, tu as, il/elle a, nous avons, vous avez, ils/elles ont. French uses 'avoir' + number + 'ans' to express age.",
+            km: "កិរិយាសព្ទ avoir (មាន)៖ j'ai, tu as, il/elle a, nous avons, vous avez, ils/elles ont។ ភាសាបារាំងប្រើ 'avoir' ដើម្បីប្រាប់អាយុ។",
+            examples: ["J'ai 21 ans.", "Nous avons 28 ans."]
+          }
+        ],
+        culture: {
+          title: "L'ordre des présentations (First Name vs. Family Name)",
+          en: "In informal settings, say only your first name ('prénom'): Je m'appelle Léa. In formal settings, say first name + last name: Je m'appelle Paul Dumont. On official forms ('documents administratifs'), write 'Nom de naissance' (Surname) first, then 'Prénom' (First name).",
+          km: "ក្នុងស្ថានភាពធម្មតា គេប្រាប់តែឈ្មោះខ្លួន ('prénom') ប៉ុណ្ណោះ។ ក្នុងស្ថានភាពផ្លូវការ គេប្រាប់ឈ្មោះខ្លួន រួចនាមត្រកូល។ នៅលើឯកសាររដ្ឋបាល គេសរសេរនាមត្រកូល ('Nom') មុនឈ្មោះខ្លួន ('Prénom')។"
+        }
+      },
+      {
+        id: 4,
+        number: "Leçon 4",
+        title: "Je suis marocain",
+        enTitle: "I am Moroccan",
+        kmTitle: "ខ្ញុំជាជនជាតិម៉ារ៉ុក",
+        phonetics: {
+          title: "« Une directrice, une vendeuse » : les sons [s] et [z]",
+          enDesc: "[s] is voiceless (no vocal cord vibration): written 's', 'ss', 'c', 'ç', 't+ion'. [z] is voiced (vocal cords vibrate): written 'z' or a single 's' between two vowels.",
+          kmDesc: "សំឡេង [s] មិនញ័រខ្សែសំឡេងទេ (សរសេរ s, ss, c, ç)។ សំឡេង [z] ញ័រខ្សែសំឡេង (សរសេរ z ឬអក្សរ s តែមួយនៅចន្លោះស្រៈពីរ ដូចជា sénégalaise)។",
+          examples: ["français / sénégalaise", "directrice / vendeuse"]
+        },
+        vocabulary: [
+          { fr: "français / française • anglais / anglaise", ipa: "/fʁɑ̃.sɛ/ • /fʁɑ̃.sɛz/", en: "French • English", km: "ជនជាតិបារាំង • ជនជាតិអង់គ្លេស", tag: "Nationalities" },
+          { fr: "chinois / chinoise • japonais / japonaise • coréen / coréenne", ipa: "/ʃi.nwa/ • /ʃi.nwaz/", en: "Chinese • Japanese • Korean", km: "ជនជាតិចិន • ជនជាតិជប៉ុន • ជនជាតិកូរ៉េ", tag: "Nationalities" },
+          { fr: "américain / américaine • canadien / canadienne", ipa: "/a.me.ʁi.kɛ̃/ • /a.me.ʁi.kɛn/", en: "American • Canadian", km: "ជនជាតិអាមេរិក • ជនជាតិកាណាដា", tag: "Nationalities" },
+          { fr: "marocain / marocaine • tunisien / tunisienne • sénégalais / sénégalaise", ipa: "/ma.ʁɔ.kɛ̃/ • /ma.ʁɔ.kɛn/", en: "Moroccan • Tunisian • Senegalese", km: "ជនជាតិម៉ារ៉ុក • ទុយនេស៊ី • សេណេហ្គាល់", tag: "Nationalities" },
+          { fr: "indien / indienne • mongol / mongole • belge • suisse", ipa: "/ɛ̃.djɛ̃/ • /ɛ̃.djɛn/", en: "Indian • Mongolian • Belgian • Swiss", km: "ជនជាតិឥណ្ឌា • ម៉ុងហ្គោលី • បែលហ្ស៊ិក • ស្វីស", tag: "Nationalities" },
+          { fr: "serveur / serveuse • vendeur / vendeuse", ipa: "/sɛʁ.vœʁ/ • /sɛʁ.vøz/", en: "Waiter / Waitress • Salesperson", km: "អ្នករត់តុ • អ្នកលក់", tag: "Professions" },
+          { fr: "directeur / directrice • ingénieur / ingénieure", ipa: "/di.ʁɛk.tœʁ/ • /di.ʁɛk.tʁis/", en: "Director • Engineer", km: "នាយក/នាយិកា • វិស្វករ", tag: "Professions" },
+          { fr: "cuisinier / cuisinière • infirmier / infirmière", ipa: "/kɥi.zi.nje/ • /kɥi.zi.njɛʁ/", en: "Chef / Cook • Nurse", km: "ចុងភៅ • គិលានុបដ្ឋាក/យិកា", tag: "Professions" },
+          { fr: "informaticien / informaticienne • musicien / musicienne • journaliste", ipa: "/ɛ̃.fɔʁ.ma.ti.sjɛ̃/ • /sjɛn/", en: "IT Specialist • Musician • Journalist", km: "អ្នកព័ត៌មានវិទ្យា • តន្ត្រីករ • អ្នកសារព័ត៌មាន", tag: "Professions" }
+        ],
+        phrases: [
+          { fr: "C'est qui ? — C'est Nicolas. Il est serveur.", ipa: "/sɛ ki/ • /sɛ ni.kɔ.la/", en: "Who is that? — That's Nicolas. He is a waiter.", km: "តើនោះជានរណា? — នោះគឺ នីកូឡា។ គាត់ជាអ្នករត់តុ។", tag: "Identifying" },
+          { fr: "Je suis américain. Et toi ? / Et vous ?", ipa: "/ʒə sɥi za.me.ʁi.kɛ̃/", en: "I am American. And you?", km: "ខ្ញុំជាជនជាតិអាមេរិក។ ចុះអ្នកវិញ?", tag: "Nationality" },
+          { fr: "Il est américain ? — Non, il est français.", ipa: "/nɔ̃ i.lɛ fʁɑ̃.sɛ/", en: "Is he American? — No, he is French.", km: "តើគាត់ជាជនជាតិអាមេរិកមែនទេ? — ទេ គាត់ជាជនជាតិបារាំង។", tag: "Clarifying" },
+          { fr: "Je suis cuisinière. Et toi ?", ipa: "/ʒə sɥi kɥi.zi.njɛʁ/", en: "I am a chef (female). And you?", km: "ខ្ញុំជាចុងភៅ។ ចុះអ្នកវិញ?", tag: "Profession" }
+        ],
+        dialogues: [
+          {
+            title: "Dialogue : Cocktail international",
+            lines: [
+              { speaker: "John", fr: "Bonjour, je m'appelle John, je suis américain. Tu es chinoise ?", en: "Hello, my name is John, I'm American. Are you Chinese?", km: "សួស្តី ខ្ញុំឈ្មោះ ចន ខ្ញុំជាជនជាតិអាមេរិក។ តើអ្នកជាជនជាតិចិនមែនទេ?" },
+              { speaker: "Lili", fr: "Bonjour ! Oui, je suis chinoise. Je m'appelle Lili, enchantée !", en: "Hello! Yes, I am Chinese. My name is Lili, nice to meet you!", km: "សួស្តី! ចាស ខ្ញុំជាជនជាតិចិន។ ខ្ញុំឈ្មោះ លីលី រីករាយដែលបានស្គាល់!" },
+              { speaker: "John", fr: "Je suis infirmier, et toi ?", en: "I am a nurse, and you?", km: "ខ្ញុំជាគិលានុបដ្ឋាក ចុះអ្នកវិញ?" },
+              { speaker: "Lili", fr: "Je suis informaticienne.", en: "I am an IT specialist.", km: "ខ្ញុំជាអ្នកបច្ចេកវិទ្យាព័ត៌មាន។" }
+            ]
+          }
+        ],
+        grammar: [
+          {
+            rule: "Le verbe être (To be — Nationality & Profession)",
+            en: "je suis, tu es, il/elle est, nous sommes, vous êtes, ils/elles sont. Note: Do NOT use 'un/une' after 'Il est' or 'Je suis' before a profession!",
+            km: "កិរិយាសព្ទ être (គឺជា)៖ je suis, tu es, il/elle est, nous sommes, vous êtes, ils/elles sont។ ចំណាំ៖ មិនប្រើ 'un/une' នៅមុខមុខរបរក្រោយ 'Je suis / Il est' ឡើយ!",
+            examples: ["Je suis ingénieur.", "C'est Nicolas, il est serveur."]
+          },
+          {
+            rule: "Le masculin et le féminin (Gender Endings)",
+            en: "General rule: add -e (français → française). Special patterns: -eur → -euse (serveur → serveuse), -teur → -trice (directeur → directrice), -ier → -ière (cuisinier → cuisinière), -ien → -ienne (informaticien → informaticienne).",
+            km: "ក្បួនទូទៅ៖ បន្ថែម -e សម្រាប់ភេទស្រី។ ករណីពិសេស៖ -eur → -euse, -teur → -trice, -ier → -ière, -ien → -ienne។",
+            examples: ["Il est musicien → Elle est musicienne.", "Il est directeur → Elle est directrice."]
+          }
+        ],
+        culture: {
+          title: "Les noms de métiers au féminin (Feminine Job Titles)",
+          en: "Historically male-dominated titles now have feminine forms across the French-speaking world: 'un médecin / une médecin', 'un écrivain / une écrivaine', 'un auteur / une auteure' (or 'autrice' in Switzerland).",
+          km: "មុខរបរជាច្រើនឥឡូវមានទម្រង់ភេទស្រីនៅតាមបណ្តាប្រទេសនិយាយភាសាបារាំង ដូចជា 'une écrivaine' (អ្នកនិពន្ធស្រី) និង 'une auteure / autrice'។"
+        }
+      },
+      {
+        id: 5,
+        number: "Leçon 5",
+        title: "J'aime le sport",
+        enTitle: "I like sports",
+        kmTitle: "ខ្ញុំចូលចិត្តកីឡា",
+        phonetics: {
+          title: "« La, le, les » : les sons [a], [ə], [e]",
+          enDesc: "'la' [a] (open mouth), 'le' [ə] (rounded lips, relaxed), 'les' [e] (stretched lips like a smile). Distinguishing them tells you whether a noun is feminine, masculine, or plural!",
+          kmDesc: "'la' [a] (បើកមាត់ធំ), 'le' [ə] (ធ្វើមាត់មូលស្រាល), 'les' [e] (ទាញមាត់ញញឹម)។ ការស្តាប់សំឡេងទាំងនេះជួយឱ្យដឹងថាជានាមភេទស្រី ភេទប្រុស ឬពហុវចនៈ។",
+          examples: ["la natation", "le football", "les promenades"]
+        },
+        vocabulary: [
+          { fr: "le cinéma • la télévision (la télé)", ipa: "/lə si.ne.ma/ • /la te.le/", en: "cinema • television (TV)", km: "ភាពយន្ត • ទូរទស្សន៍", tag: "Leisure" },
+          { fr: "la musique • le chant • la danse", ipa: "/la my.zik/ • /lə ʃɑ̃/ • /la dɑ̃s/", en: "music • singing • dance", km: "តន្ត្រី • ការច្រៀង • ការរាំ", tag: "Arts" },
+          { fr: "le dessin • la peinture • la lecture", ipa: "/lə dɛ.sɛ̃/ • /la pɛ̃.tyʁ/", en: "drawing • painting • reading", km: "ការគូររូប • គំនូរ • ការអាន", tag: "Hobbies" },
+          { fr: "les jeux vidéo • les promenades", ipa: "/le ʒø vi.de.o/ • /le pʁɔm.nad/", en: "video games • walks / strolls", km: "ហ្គេមវីដេអូ • ការដើរកម្សាន្ត", tag: "Leisure" },
+          { fr: "le football • le basket • le badminton", ipa: "/lə fut.bɔl/ • /lə bas.kɛt/", en: "football (soccer) • basketball • badminton", km: "បាល់ទាត់ • បាល់បោះ • វាយសី", tag: "Sports" },
+          { fr: "la natation • la course à pied • la randonnée • l'équitation", ipa: "/la na.ta.sjɔ̃/ • /le.ki.ta.sjɔ̃/", en: "swimming • running • hiking • horse riding", km: "ហែលទឹក • រត់ • ដើរឡើងភ្នំ • ជិះសេះ", tag: "Sports" },
+          { fr: "adorer • aimer • ne pas aimer • détester", ipa: "/a.dɔ.ʁe/ • /ɛ.me/ • /de.tɛs.te/", en: "to love • to like • to not like • to hate", km: "ស្រឡាញ់ខ្លាំង • ចូលចិត្ត • មិនចូលចិត្ត • ស្អប់", tag: "Preferences" }
+        ],
+        phrases: [
+          { fr: "Vous aimez le football ? / Tu aimes le chant ?", ipa: "/vu zɛ.me lə fut.bɔl/", en: "Do you like football? / Do you like singing?", km: "តើអ្នកចូលចិត្តបាល់ទាត់ទេ? / តើអ្នកចូលចិត្តច្រៀងទេ?", tag: "Asking Likes" },
+          { fr: "J'adore les jeux vidéo !", ipa: "/ʒa.dɔʁ le ʒø vi.de.o/", en: "I love video games!", km: "ខ្ញុំចូលចិត្តហ្គេមវីដេអូខ្លាំងណាស់!", tag: "Strong Like" },
+          { fr: "Je n'aime pas le basket. / Je déteste le sport.", ipa: "/ʒə nɛm pa lə bas.kɛt/", en: "I don't like basketball. / I hate sports.", km: "ខ្ញុំមិនចូលចិត្តបាល់បោះទេ។ / ខ្ញុំស្អប់កីឡា។", tag: "Dislike" },
+          { fr: "Moi aussi !", ipa: "/mwa o.si/", en: "Me too!", km: "ខ្ញុំក៏អញ្ចឹងដែរ!", tag: "Agreeing" }
+        ],
+        dialogues: [
+          {
+            title: "Dialogue : Au stade de football",
+            lines: [
+              { speaker: "Sophie", fr: "J'adore le football ! Et vous, monsieur, vous aimez le football ?", en: "I love football! And you, sir, do you like football?", km: "ខ្ញុំចូលចិត្តបាល់ទាត់ខ្លាំងណាស់! ចុះលោកវិញ តើលោកចូលចិត្តបាល់ទាត់ទេ?" },
+              { speaker: "Khalil", fr: "Ah oui ! J'aime le football et la natation. Mais je n'aime pas le basket.", en: "Oh yes! I like football and swimming. But I don't like basketball.", km: "បាទ ចូលចិត្ត! ខ្ញុំចូលចិត្តបាល់ទាត់ និងហែលទឹក។ ប៉ុន្តែខ្ញុំមិនចូលចិត្តបាល់បោះទេ។" },
+              { speaker: "Sophie", fr: "Moi, j'aime le basket, la randonnée et l'équitation !", en: "Me, I like basketball, hiking, and horse riding!", km: "ខ្ញុំវិញ ខ្ញុំចូលចិត្តបាល់បោះ ការដើរឡើងភ្នំ និងជិះសេះ!" }
+            ]
+          }
+        ],
+        grammar: [
+          {
+            rule: "Le présent des verbes du 1er groupe (-er verbs)",
+            en: "Drop -er and add: -e (je), -es (tu), -e (il/elle), -ons (nous), -ez (vous), -ent (ils/elles). Note: je, tu, il/elle, and ils/elles all sound identical!",
+            km: "លុប -er ហើយថែម៖ -e (je), -es (tu), -e (il/elle), -ons (nous), -ez (vous), -ent (ils/elles)។",
+            examples: ["j'aime, tu aimes, il aime, nous aimons, vous aimez, ils aiment"]
+          },
+          {
+            rule: "La négation : ne ... pas / n' ... pas",
+            en: "Place 'ne' (or 'n'' before a vowel/h) before the verb and 'pas' after the verb.",
+            km: "ដាក់ 'ne' (ឬ 'n'' នៅមុខស្រៈ) ពីមុខកិរិយាសព្ទ និង 'pas' នៅពីក្រោយកិរិយាសព្ទ។",
+            examples: ["Je ne suis pas tunisien.", "Je n'aime pas le cinéma."]
+          },
+          {
+            rule: "L'article défini : le, la, l', les (Definite Articles)",
+            en: "Always used after verbs of preference (aimer, adorer, détester): 'le' (m.), 'la' (f.), 'l'' (before vowel/h), 'les' (plural).",
+            km: "តែងតែប្រើនៅពីក្រោយកិរិយាសព្ទបង្ហាញចំណូលចិត្ត (aimer, adorer, détester)៖ 'le' (ប្រុស), 'la' (ស្រី), 'l'' (មុខស្រៈ), 'les' (ពហុវចនៈ)។",
+            examples: ["J'aime le dessin, la danse, l'équitation et les jeux vidéo."]
+          }
+        ],
+        culture: {
+          title: "Le sport dans le monde francophone (Sports Culture)",
+          en: "Sport is the #1 leisure activity in France (24%). In Senegal, traditional wrestling ('la lutte') is hugely popular; in Canada, ice hockey ('le hockey sur glace') is the national sport; in Morocco, football and martial arts lead.",
+          km: "កីឡាគឺជាសកម្មភាពកម្សាន្តលេខ ១ នៅប្រទេសបារាំង (២៤%)។ នៅសេណេហ្គាល់ កីឡាចំបាប់ប្រពៃណី ('la lutte') ពេញនិយមណាស់ រីឯនៅកាណាដា ហុកគីលើទឹកកក ('le hockey sur glace') ជាកីឡាជាតិ។"
+        }
+      },
+      {
+        id: 6,
+        number: "Leçon 6",
+        title: "Vous allez où ?",
+        enTitle: "Where are you going?",
+        kmTitle: "តើអ្នកទៅណា?",
+        phonetics: {
+          title: "« La rue, l'avenue » : le « e » non prononcé (Silent 'e')",
+          enDesc: "At the end of words ('la rue', 'la place'), 'e' is never pronounced. Inside words ('avenue', 'boulevard') or small words ('je', 'de'), 'e' is often dropped in natural speech.",
+          kmDesc: "នៅចុងពាក្យ ('la rue', 'la place') អក្សរ 'e' មិនដែលបញ្ចេញសំឡេងឡើយ។ នៅកណ្តាលពាក្យ ឬពាក្យខ្លីៗ ('je', 'de') ក៏ជារឿយៗមិនបញ្ចេញសំឡេងដែរ។",
+          examples: ["la rue / l'avenue / le boulevard"]
+        },
+        vocabulary: [
+          { fr: "la gare • l'arrêt de bus • la station de métro", ipa: "/la gaʁ/ • /la.ʁɛ də bys/", en: "train station • bus stop • metro station", km: "ស្ថានីយ៍រថភ្លើង • ចំណតឡានក្រុង • ស្ថានីយ៍រថភ្លើងក្រោមដី", tag: "Transport" },
+          { fr: "la mairie • la préfecture • le commissariat de police", ipa: "/la mɛ.ʁi/ • /la pʁe.fɛk.tyʁ/", en: "town hall • prefecture • police station", km: "សាលាក្រុង • សាលាខេត្ត • ប៉ុស្តិ៍ប៉ូលិស", tag: "Civic Places" },
+          { fr: "la bibliothèque • l'université • la piscine • le parc", ipa: "/la bi.bli.jɔ.tɛk/ • /la pi.sin/", en: "library • university • swimming pool • park", km: "បណ្ណាល័យ • សាកលវិទ្យាល័យ • អាងហែលទឹក • សួនច្បារ", tag: "Public Places" },
+          { fr: "la poste • l'hôtel • le supermarché", ipa: "/la pɔst/ • /lo.tɛl/", en: "post office • hotel • supermarket", km: "ការិយាល័យប្រៃសណីយ៍ • សណ្ឋាគារ • ផ្សារទំនើប", tag: "Services" },
+          { fr: "la rue • l'avenue • le boulevard • la place", ipa: "/la ʁy/ • /lav.ny/ • /la plas/", en: "street • avenue • boulevard • square", km: "ផ្លូវ • មហាវិថី • វិថី • ទីលាន", tag: "Addresses" },
+          { fr: "aller tout droit • tourner à gauche / à droite • traverser", ipa: "/a.le tu dʁwa/ • /tuʁ.ne a goʃ/", en: "go straight • turn left / right • cross", km: "ទៅត្រង់ • បត់ឆ្វេង / បត់ស្តាំ • ឆ្លងកាត់", tag: "Directions" }
+        ],
+        phrases: [
+          { fr: "Tu habites où ? / Vous habitez où ?", ipa: "/ty a.bi.tu/", en: "Where do you live?", km: "តើអ្នករស់នៅឯណា?", tag: "Asking Address" },
+          { fr: "J'habite à Brest, au 5, avenue Clemenceau.", ipa: "/ʒa.bi.ta bʁɛst/", en: "I live in Brest, at 5 Clemenceau Avenue.", km: "ខ្ញុំរស់នៅទីក្រុង Brest ផ្ទះលេខ ៥ មហាវិថី Clemenceau។", tag: "Giving Address" },
+          { fr: "Où est l'hôtel Abalys ? — Ce n'est pas loin.", ipa: "/u ɛ lo.tɛl a.ba.lis/", en: "Where is Hotel Abalys? — It's not far.", km: "តើសណ្ឋាគារ Abalys នៅឯណា? — វាមិនឆ្ងាយទេ។", tag: "Asking Location" },
+          { fr: "Après le parc, vous tournez à gauche et vous allez tout droit.", ipa: "/a.pʁɛ lə paʁk vu tuʁ.ne a goʃ/", en: "After the park, turn left and go straight ahead.", km: "បន្ទាប់ពីសួនច្បារ អ្នកបត់ឆ្វេង ហើយទៅត្រង់។", tag: "Giving Directions" }
+        ],
+        dialogues: [
+          {
+            title: "Dialogue : Demander son chemin à Brest",
+            lines: [
+              { speaker: "Touriste", fr: "Excusez-moi madame, où est l'hôtel Abalys ? C'est loin ?", en: "Excuse me madam, where is Hotel Abalys? Is it far?", km: "សូមទោសលោកស្រី តើសណ្ឋាគារ Abalys នៅឯណា? តើវាឆ្ងាយទេ?" },
+              { speaker: "Dame", fr: "Non, ce n'est pas loin ! Après le parc, vous tournez à gauche et vous allez tout droit.", en: "No, it's not far! After the park, turn left and go straight ahead.", km: "ទេ វាមិនឆ្ងាយទេ! បន្ទាប់ពីសួនច្បារ អ្នកបត់ឆ្វេង ហើយទៅត្រង់។" },
+              { speaker: "Touriste", fr: "Je tourne à gauche, je vais tout droit... Merci beaucoup madame !", en: "I turn left, I go straight... Thank you very much madam!", km: "ខ្ញុំបត់ឆ្វេង ខ្ញុំទៅត្រង់... អរគុណច្រើនលោកស្រី!" }
+            ]
+          }
+        ],
+        grammar: [
+          {
+            rule: "Le verbe aller (To go — Irregular)",
+            en: "je vais, tu vas, il/elle va, nous allons, vous allez, ils/elles vont.",
+            km: "កិរិយាសព្ទ aller (ទៅ)៖ je vais (ខ្ញុំទៅ), tu vas (អ្នកទៅ), il/elle va (គាត់ទៅ), nous allons (ពួកយើងទៅ), vous allez (អ្នកទាំងអស់គ្នាទៅ), ils/elles vont (ពួកគេទៅ)។",
+            examples: ["Je vais à la gare.", "Nous allons au supermarché."]
+          },
+          {
+            rule: "Les prépositions de lieu : à, au, à la, à l'",
+            en: "'à' + city (à Paris). 'au' + masculine place or street number (au cinéma, au 7 rue...). 'à la' + feminine place (à la poste). 'à l'' + vowel/silent h (à l'hôtel).",
+            km: "'à' + ឈ្មោះទីក្រុង (à Paris)។ 'au' + ទីកន្លែងភេទប្រុស ឬលេខផ្ទះ (au cinéma, au 7...)។ 'à la' + ទីកន្លែងភេទស្រី (à la poste)។ 'à l'' + ទីកន្លែងផ្តើមដោយស្រៈ (à l'hôtel)។",
+            examples: ["J'habite à Brest.", "Je vais au parc / à la bibliothèque / à l'université."]
+          }
+        ],
+        culture: {
+          title: "La francophonie (French Around the World)",
+          en: "Over 300 million people speak French across 5 continents and 106 countries/territories. Regional words vary: a car is 'une voiture' in France, 'un char' in Quebec, and 'une machine' in Haiti!",
+          km: "មនុស្សជាង ៣០០ លាននាក់និយាយភាសាបារាំងនៅលើទ្វីបទាំង ៥។ ពាក្យខ្លះខុសគ្នាតាមតំបន់ ដូចជាពាក្យ 'ឡាន' នៅបារាំងហៅ 'une voiture' នៅកេបិចហៅ 'un char' និងនៅហៃទីហៅ 'une machine'។"
+        }
+      },
+      {
+        id: 7,
+        number: "Leçon 7",
+        title: "Bon appétit !",
+        enTitle: "Enjoy your meal!",
+        kmTitle: "សូមពិសាដោយឆ្ងាញ់!",
+        phonetics: {
+          title: "Les voyelles nasales [ɛ̃], [ɑ̃], [ɔ̃]",
+          enDesc: "Air passes through both mouth and nose: [ɛ̃] (pain, raisin), [ɑ̃] (viande, orange), [ɔ̃] (poisson, citron). Do not pronounce a hard 'n' or 'm' at the end!",
+          kmDesc: "ខ្យល់ចេញតាមមាត់ និងច្រមុះព្រមគ្នា៖ [ɛ̃] (pain, raisin), [ɑ̃] (viande, orange), [ɔ̃] (poisson, citron)។ កុំបញ្ចេញសំឡេងអក្សរ 'n' ឬ 'm' ច្បាស់ពេកនៅចុងពាក្យ។",
+          examples: ["du pain", "de la viande", "du poisson"]
+        },
+        vocabulary: [
+          { fr: "le petit déjeuner • le déjeuner • le dîner", ipa: "/lə pə.ti de.ʒø.ne/ • /lə di.ne/", en: "breakfast • lunch • dinner", km: "អាហារពេលព្រឹក • អាហារថ្ងៃត្រង់ • អាហារពេលល្ងាច", tag: "Meals" },
+          { fr: "une entrée • un plat • un dessert", ipa: "/y.nɑ̃.tʁe/ • /œ̃ pla/ • /œ̃ de.sɛʁ/", en: "starter • main dish • dessert", km: "អាហារសម្រន់បើកឆាក • ម្ហូបគោល • បង្អែម", tag: "Course" },
+          { fr: "du pain • du riz • des pâtes • des pommes de terre", ipa: "/dy pɛ̃/ • /dy ʁi/ • /de pat/", en: "bread • rice • pasta • potatoes", km: "នំប៉័ង • បាយ • មី/ប៉ាស្តា • ដំឡូងបារាំង", tag: "Staples" },
+          { fr: "de la viande • du poulet • du bœuf • du poisson • un œuf", ipa: "/də la vjɑ̃d/ • /dy pu.lɛ/ • /dy pwa.sɔ̃/", en: "meat • chicken • beef • fish • an egg", km: "សាច់ • សាច់មាន់ • សាច់គោ • ត្រី • ស៊ុត", tag: "Proteins" },
+          { fr: "une carotte • une tomate • une courgette • une salade", ipa: "/yn ka.ʁɔt/ • /yn tɔ.mat/", en: "carrot • tomato • zucchini • salad/lettuce", km: "ការ៉ុត • ប៉េងប៉ោះ • ត្រសក់បារាំង • សាឡាដ", tag: "Vegetables" },
+          { fr: "une pomme • une banane • une orange • du raisin • une fraise", ipa: "/yn pɔm/ • /yn ba.nan/ • /dy ʁɛ.zɛ̃/", en: "apple • banana • orange • grapes • strawberry", km: "ផ្លែប៉ោម • ចេក • ក្រូច • ទំពាំងបាយជូរ • ស្ត្របឺរី", tag: "Fruits" },
+          { fr: "de l'eau • du café • du thé • du lait • du jus d'orange", ipa: "/də lo/ • /dy ka.fe/ • /dy te/", en: "water • coffee • tea • milk • orange juice", km: "ទឹក • កាហ្វេ • តែ • ទឹកដោះគោ • ទឹកក្រូចច្របាច់", tag: "Drinks" }
+        ],
+        phrases: [
+          { fr: "J'ai faim. / J'ai soif.", ipa: "/ʒɛ fɛ̃/ • /ʒɛ swaf/", en: "I am hungry. / I am thirsty.", km: "ខ្ញុំឃ្លាន។ / ខ្ញុំស្រេកទឹក។", tag: "Feelings" },
+          { fr: "Est-ce que vous avez de la tarte ?", ipa: "/ɛs kə vu za.ve də la taʁt/", en: "Do you have any tart/pie?", km: "តើអ្នកមាននំតាត (tarte) ទេ?", tag: "Asking" },
+          { fr: "Je mange du poulet et des légumes.", ipa: "/ʒə mɑ̃ʒ dy pu.lɛ e de le.gym/", en: "I eat chicken and vegetables.", km: "ខ្ញុំញ៉ាំសាច់មាន់ និងបន្លែ។", tag: "Eating" },
+          { fr: "Est-ce que tu bois de l'eau ? — Non, je bois du jus d'orange.", ipa: "/ɛs kə ty bwa də lo/", en: "Do you drink water? — No, I drink orange juice.", km: "តើអ្នកផឹកទឹកទេ? — ទេ ខ្ញុំផឹកទឹកក្រូចច្របាច់។", tag: "Drinking" }
+        ],
+        dialogues: [
+          {
+            title: "Dialogue : Au restaurant universitaire",
+            lines: [
+              { speaker: "Étudiant 1", fr: "Tu manges une entrée et un plat ?", en: "Are you eating a starter and a main dish?", km: "តើអ្នកញ៉ាំអាហារបើកឆាក និងម្ហូបគោលទេ?" },
+              { speaker: "Étudiant 2", fr: "Oui, j'ai faim ! Des carottes en entrée, du poulet et du riz en plat.", en: "Yes, I'm hungry! Carrots for starter, chicken and rice for main dish.", km: "បាទ ខ្ញុំឃ្លាន! ការ៉ុតសម្រាប់បើកឆាក សាច់មាន់ និងបាយសម្រាប់ម្ហូបគោល។" },
+              { speaker: "Étudiant 1", fr: "Moi, je déteste la viande. Je mange des légumes et des courgettes.", en: "Me, I hate meat. I eat vegetables and zucchini.", km: "ខ្ញុំវិញ ខ្ញុំស្អប់សាច់។ ខ្ញុំញ៉ាំបន្លែ និងត្រសក់បារាំង។" }
+            ]
+          }
+        ],
+        grammar: [
+          {
+            rule: "Les verbes manger (to eat) et boire (to drink)",
+            en: "Manger is regular except 'nous mangeons'. Boire is irregular: je bois, tu bois, il/elle boit, nous buvons, vous buvez, ils/elles boivent.",
+            km: "Manger (ញ៉ាំ)៖ je mange, tu manges, il mange, nous mangeons, vous mangez, ils mangent។ Boire (ផឹក)៖ je bois, tu bois, il boit, nous buvons, vous buvez, ils boivent។",
+            examples: ["Nous mangeons du riz.", "Ils boivent du café."]
+          },
+          {
+            rule: "Les articles partitifs : du, de la, de l', des ('Some / Any')",
+            en: "Used for uncountable food/drink quantities: 'du' (m.), 'de la' (f.), 'de l'' (vowel), 'des' (plural). Note: With 'aimer/détester', use 'le/la/l'/les'!",
+            km: "ប្រើសម្រាប់អាហារឬភេសជ្ជៈដែលមិនអាចរាប់ចំនួនបាន៖ 'du' (ប្រុស), 'de la' (ស្រី), 'de l'' (មុខស្រៈ), 'des' (ពហុវចនៈ)។",
+            examples: ["Je mange du fromage, mais j'adore le fromage."]
+          },
+          {
+            rule: "L'interrogation avec Est-ce que... ?",
+            en: "Put 'Est-ce que' (or 'Est-ce qu'' before a vowel) at the start of a statement to turn it into a polite yes/no question.",
+            km: "ដាក់ 'Est-ce que' (ឬ 'Est-ce qu'' នៅមុខស្រៈ) នៅដើមប្រយោគ ដើម្បីបង្កើតជាសំណួរ ឆ្លើយ បាទ/ចាស ឬ ទេ។",
+            examples: ["Est-ce que tu as faim ?", "Est-ce qu'il mange du poisson ?"]
+          }
+        ],
+        culture: {
+          title: "Les repas des Français (French Meals & Dishes)",
+          en: "A traditional French meal has 4 courses: 'l'entrée' (starter), 'le plat principal' (main), 'le fromage' (cheese), and 'le dessert'. Famous francophone dishes: 'le bourguignon' (France), 'le thiéboudienne' (Senegal), 'le tajine' (Morocco), 'la poutine' (Quebec).",
+          km: "អាហារបារាំងប្រពៃណីមាន ៤ ឈុត៖ អាហារបើកឆាក ម្ហូបគោល ឈីស និងបង្អែម។ ម្ហូបល្បីៗក្នុងពិភពហ្វ្រង់កូហ្វូនីមានដូចជា Le bourguignon (បារាំង) និង Le tajine (ម៉ារ៉ុក)។"
+        }
+      },
+      {
+        id: 8,
+        number: "Leçon 8",
+        title: "Ça coûte combien ?",
+        enTitle: "How much does it cost?",
+        kmTitle: "តើវាមានតម្លៃប៉ុន្មាន?",
+        phonetics: {
+          title: "« Un euro, un kilo » : les sons /R/ et [l]",
+          enDesc: "For French /R/, keep the tip of your tongue down behind your bottom teeth and vibrate softly in the back of your throat. For [l], touch the tip of your tongue up behind your top teeth.",
+          kmDesc: "សម្រាប់អក្សរ /R/ បារាំង ដាក់ចុងអណ្តាតចុះក្រោម ហើយបន្លឺសំឡេងញ័រស្រាលនៅបំពង់ក។ សម្រាប់ [l] ដាក់ចុងអណ្តាតឡើងលើប៉ះធ្មេញខាងលើ។",
+          examples: ["deux euros / un kilo", "du fromage / de la salade", "trois / plait"]
+        },
+        vocabulary: [
+          { fr: "une boulangerie • une baguette • un croissant", ipa: "/yn bu.lɑ̃ʒ.ʁi/ • /yn ba.gɛt/", en: "bakery • baguette • croissant", km: "ហាងនំប៉័ង • នំប៉័ងបារាំងវែង • នំក្រូសង់", tag: "Bakery" },
+          { fr: "une boucherie • une poissonnerie • une fromagerie", ipa: "/yn buʃ.ʁi/ • /yn fʁɔ.maʒ.ʁi/", en: "butcher shop • fishmonger • cheese shop", km: "ហាងលក់សាច់ • ហាងលក់ត្រី • ហាងលក់ឈីស", tag: "Specialty Shops" },
+          { fr: "une épicerie • un marché • un supermarché • un centre commercial", ipa: "/y.ne.pis.ʁi/ • /œ̃ maʁ.ʃe/", en: "grocery store • market • supermarket • shopping mall", km: "ហាងលក់គ្រឿងទេស • ផ្សារ • ផ្សារទំនើប • មជ្ឈមណ្ឌលពាណិជ្ជកម្ម", tag: "Stores" },
+          { fr: "acheter • coûter • payer", ipa: "/aʃ.te/ • /ku.te/ • /pɛ.je/", en: "to buy • to cost • to pay", km: "ទិញ • មានតម្លៃ • បង់ប្រាក់", tag: "Shopping Verbs" },
+          { fr: "en espèces • par carte bancaire • par chèque", ipa: "/ɑ̃.nɛs.pɛs/ • /paʁ kaʁt bɑ̃.kɛʁ/", en: "in cash • by bank card • by cheque", km: "ជាសាច់ប្រាក់ • តាមកាតធនាគារ • តាមមូលប្បទានប័ត្រ", tag: "Payment" },
+          { fr: "trente-deux, quarante, cinquante, soixante, soixante-neuf", ipa: "/tʁɑ̃t dø ka.ʁɑ̃t sɛ̃.kɑ̃t swa.sɑ̃t/", en: "Numbers 32, 40, 50, 60, 69", km: "លេខ ៣២, ៤០, ៥០, ៦០, ៦៩", tag: "Numbers" }
+        ],
+        phrases: [
+          { fr: "Je voudrais une baguette, s'il vous plaît.", ipa: "/ʒə vu.dʁɛ yn ba.gɛt sil vu plɛ/", en: "I would like a baguette, please.", km: "ខ្ញុំសូមនំប៉័ងបារាំងមួយដើម សូមមេត្តា។", tag: "Polite Request" },
+          { fr: "Ça coûte combien ? / Ça fait combien ?", ipa: "/sa kut kɔ̃.bjɛ̃/ • /sa fɛ kɔ̃.bjɛ̃/", en: "How much does it cost? / What's the total?", km: "តើវាថ្លៃប៉ុន្មាន? / សរុបទាំងអស់ប៉ុន្មាន?", tag: "Asking Price" },
+          { fr: "Elles coûtent trois euros le kilo.", ipa: "/ɛl kut tʁwa zø.ʁo lə ki.lo/", en: "They cost three euros per kilo.", km: "វាមានតម្លៃ ៣ អឺរ៉ូក្នុងមួយគីឡូក្រាម។", tag: "Stating Price" },
+          { fr: "C'est cher. / Ce n'est pas cher.", ipa: "/sɛ ʃɛʁ/ • /sə nɛ pa ʃɛʁ/", en: "It's expensive. / It's not expensive (cheap).", km: "វាថ្លៃណាស់។ / វាមិនថ្លៃទេ។", tag: "Commenting Price" },
+          { fr: "Vous payez comment ? — Je paye par carte bancaire.", ipa: "/vu pɛ.je kɔ.mɑ̃/", en: "How are you paying? — I'm paying by bank card.", km: "តើអ្នកបង់ប្រាក់តាមវិធីណា? — ខ្ញុំបង់តាមកាតធនាគារ។", tag: "Paying" }
+        ],
+        dialogues: [
+          {
+            title: "Dialogue : À la boulangerie",
+            lines: [
+              { speaker: "Client", fr: "Bonjour, je voudrais une baguette et deux croissants, s'il vous plaît.", en: "Hello, I would like a baguette and two croissants, please.", km: "សួស្តី ខ្ញុំសូមនំប៉័ងបារាំងមួយដើម និងនំក្រូសង់ពីរ សូមមេត្តា។" },
+              { speaker: "Boulangère", fr: "Voilà monsieur. Ça fait trois euros vingt, s'il vous plaît. Vous payez comment ?", en: "Here you go sir. That's three euros twenty, please. How are you paying?", km: "នេះបាទ/ចាសលោក។ សរុបទាំងអស់ ៣ អឺរ៉ូ ២០ សេន។ តើលោកបង់ប្រាក់តាមវិធីណា?" },
+              { speaker: "Client", fr: "Je paye par carte bancaire. Merci, au revoir !", en: "I am paying by bank card. Thank you, goodbye!", km: "ខ្ញុំបង់តាមកាតធនាគារ។ អរគុណ លាហើយ!" }
+            ]
+          }
+        ],
+        grammar: [
+          {
+            rule: "Le conditionnel de politesse : Je voudrais... (Polite 'I would like')",
+            en: "Use 'Je voudrais + noun + s'il vous plaît' (or 's'il te plaît' informally) to make polite requests in shops and restaurants.",
+            km: "ប្រើ 'Je voudrais + នាម + s'il vous plaît' ដើម្បីស្នើសុំឬទិញអ្វីមួយដោយគួរសមនៅក្នុងហាង ឬភោជនីយដ្ឋាន។",
+            examples: ["Je voudrais deux croissants, s'il vous plaît."]
+          },
+          {
+            rule: "Les interrogatifs combien et comment (How much & How)",
+            en: "'combien' asks for price/quantity (Ça fait combien ?). 'comment' asks for the method/manner (Vous payez comment ?).",
+            km: "'combien' ប្រើសម្រាប់សួរតម្លៃ ឬចំនួន (Ça fait combien ?)។ 'comment' ប្រើសម្រាប់សួររបៀបបង់ប្រាក់ (Vous payez comment ?)។",
+            examples: ["Les tomates coûtent combien ?", "Vous payez comment ? — En espèces."]
+          }
+        ],
+        culture: {
+          title: "Faire ses courses en France et au Québec (Shopping Habits)",
+          en: "87% of French people shop at supermarkets, 5% in small local shops, 4% at outdoor markets, and 4% online. In France, grocery shopping is 'faire ses courses'; in Quebec, it is 'faire son épicerie' (and a corner store is 'un dépanneur').",
+          km: "៨៧% នៃជនជាតិបារាំងទិញទំនិញនៅផ្សារទំនើប។ នៅបារាំង ការទិញម្ហូបអាហារហៅថា 'faire ses courses' ចំណែកនៅកេបិច (Québec) គេហៅថា 'faire son épicerie'។"
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 2. INTERACTIVE QUIZ BANK (WITH AUDIO LISTENING COMPREHENSION)
+    // =========================================================================
+    const QUIZ_BANK = [
+      {
+        lesson: "Leçon 1",
+        audioPrompt: "Bonjour madame, comment allez-vous ?",
+        qFr: "Écoutez et choisissez la bonne situation :",
+        qEn: "Listen to the French audio and choose the right situation:",
+        qKm: "ស្តាប់សំឡេងភាសាបារាំង រួចជ្រើសរើសស្ថានភាពដែលត្រឹមត្រូវ៖",
+        options: [
+          { fr: "Saluer un ami (informel)", en: "Greeting a friend (informal)", km: "ស្វាគមន៍មិត្តភក្តិ (ធម្មតា)", correct: false },
+          { fr: "Saluer poliment le matin (formel)", en: "Greeting politely in the morning (formal)", km: "ស្វាគមន៍ដោយគួរសមនៅពេលព្រឹក (ផ្លូវការ)", correct: true },
+          { fr: "Prendre congé le soir", en: "Saying goodbye in the evening", km: "លាគ្នានៅពេលល្ងាច", correct: false }
+        ]
+      },
+      {
+        lesson: "Leçon 2",
+        audioPrompt: "Excusez-moi, je ne comprends pas. Vous pouvez répéter, s'il vous plaît ?",
+        qFr: "Écoutez : Que demande l'étudiant ?",
+        qEn: "Listen: What is the student asking?",
+        qKm: "ស្តាប់៖ តើសិស្សកំពុងស្នើសុំអ្វី?",
+        options: [
+          { fr: "Il demande au professeur de répéter.", en: "Asking the teacher to repeat.", km: "សុំឱ្យគ្រូនិយាយឡើងវិញ។", correct: true },
+          { fr: "Il demande comment ça s'écrit.", en: "Asking how it is spelled.", km: "សួរថាតើសរសេរយ៉ាងដូចម្តេច។", correct: false },
+          { fr: "Il dit au revoir à la classe.", en: "Saying goodbye to the class.", km: "និយាយលាទៅកាន់ថ្នាក់រៀន។", correct: false }
+        ]
+      },
+      {
+        lesson: "Leçon 3",
+        audioPrompt: "J'ai vingt-six ans.",
+        qFr: "Écoutez : Quel âge a la personne ?",
+        qEn: "Listen: How old is the person?",
+        qKm: "ស្តាប់៖ តើបុគ្គលនេះមានអាយុប៉ុន្មាន?",
+        options: [
+          { fr: "16 ans (seize ans)", en: "16 years old", km: "អាយុ ១៦ ឆ្នាំ", correct: false },
+          { fr: "26 ans (vingt-six ans)", en: "26 years old", km: "អាយុ ២៦ ឆ្នាំ", correct: true },
+          { fr: "36 ans (trente-six ans)", en: "36 years old", km: "អាយុ ៣៦ ឆ្នាំ", correct: false }
+        ]
+      },
+      {
+        lesson: "Leçon 4",
+        audioPrompt: "C'est Nicolas, il est serveur et il est français.",
+        qFr: "Écoutez : Quelle est la profession de Nicolas ?",
+        qEn: "Listen: What is Nicolas's profession?",
+        qKm: "ស្តាប់៖ តើ នីកូឡា មានមុខរបរជាអ្វី?",
+        options: [
+          { fr: "Serveur (Waiter)", en: "Waiter", km: "អ្នករត់តុ", correct: true },
+          { fr: "Cuisinier (Chef)", en: "Chef / Cook", km: "ចុងភៅ", correct: false },
+          { fr: "Ingénieur (Engineer)", en: "Engineer", km: "វិស្វករ", correct: false }
+        ]
+      },
+      {
+        lesson: "Leçon 5",
+        audioPrompt: "J'adore les jeux vidéo, mais je déteste le sport.",
+        qFr: "Écoutez : Qu'est-ce que la personne déteste ?",
+        qEn: "Listen: What does the person hate?",
+        qKm: "ស្តាប់៖ តើបុគ្គលនេះស្អប់អ្វី?",
+        options: [
+          { fr: "Les jeux vidéo", en: "Video games", km: "ហ្គេមវីដេអូ", correct: false },
+          { fr: "Le sport", en: "Sports", km: "កីឡា", correct: true },
+          { fr: "La musique", en: "Music", km: "តន្ត្រី", correct: false }
+        ]
+      },
+      {
+        lesson: "Leçon 6",
+        audioPrompt: "Après le parc, vous tournez à gauche et vous allez tout droit.",
+        qFr: "Écoutez : Quel est l'itinéraire indiqué ?",
+        qEn: "Listen: What directions are given?",
+        qKm: "ស្តាប់៖ តើគេប្រាប់ផ្លូវយ៉ាងដូចម្តេច?",
+        options: [
+          { fr: "Tourner à droite après la gare", en: "Turn right after the station", km: "បត់ស្តាំបន្ទាប់ពីស្ថានីយ៍រថភ្លើង", correct: false },
+          { fr: "Tourner à gauche après le parc, puis tout droit", en: "Turn left after the park, then go straight", km: "បត់ឆ្វេងបន្ទាប់ពីសួនច្បារ រួចទៅត្រង់", correct: true },
+          { fr: "Traverser la place de la Mairie", en: "Cross the Town Hall square", km: "ឆ្លងកាត់ទីលានសាលាក្រុង", correct: false }
+        ]
+      },
+      {
+        lesson: "Leçon 7",
+        audioPrompt: "Au déjeuner, je mange du poulet, du riz et des légumes.",
+        qFr: "Écoutez : Qu'est-ce qu'il mange au déjeuner ?",
+        qEn: "Listen: What does he eat for lunch?",
+        qKm: "ស្តាប់៖ តើគាត់ញ៉ាំអ្វីសម្រាប់អាហារថ្ងៃត្រង់?",
+        options: [
+          { fr: "Du poisson et des pâtes", en: "Fish and pasta", km: "ត្រី និងមីប៉ាស្តា", correct: false },
+          { fr: "Du poulet, du riz et des légumes", en: "Chicken, rice, and vegetables", km: "សាច់មាន់ បាយ និងបន្លែ", correct: true },
+          { fr: "Du pain et du fromage", en: "Bread and cheese", km: "នំប៉័ង និងឈីស", correct: false }
+        ]
+      },
+      {
+        lesson: "Leçon 8",
+        audioPrompt: "Je voudrais une baguette, s'il vous plaît. Je paye en espèces.",
+        qFr: "Écoutez : Comment le client paye-t-il ?",
+        qEn: "Listen: How is the customer paying?",
+        qKm: "ស្តាប់៖ តើអតិថិជនបង់ប្រាក់តាមវិធីណា?",
+        options: [
+          { fr: "Par carte bancaire", en: "By bank card", km: "តាមកាតធនាគារ", correct: false },
+          { fr: "Par chèque", en: "By cheque", km: "តាមមូលប្បទានប័ត្រ", correct: false },
+          { fr: "En espèces (Cash)", en: "In cash", km: "ជាសាច់ប្រាក់", correct: true }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    let activeTab = 1; // 1..8 for lessons, 'quiz' for quiz mode, 'tutor' for Gemini AI Voice Tutor
+    let hideTranslations = false;
+    let searchQuery = "";
+    let speechRate = 1.0;
+    let selectedVoiceURI = "";
+    let availableFrenchVoices = [];
+    let availableAllVoices = [];
+    let revealedCards = new Set();
+    let quizAnswers = {};
+
+    // Sequential Auto-Play State
+    let isAutoPlaying = false;
+    let autoPlayQueue = [];
+    let autoPlayIndex = -1;
+    let activeHighlightKey = null;
+
+    // Speech Recognition (Mic) State
+    let activeRecordingKey = null;
+    let recognitionInstance = null;
+    let micResults = {}; // { cardKey: { transcript, score, label } }
+
+    // Gemini AI Tutor State
+    let tutorMessages = [
+      {
+        role: "model",
+        fr: "Bonjour ! Je suis ton tuteur de français. Comment tu t'appelles ?",
+        en: "Hello! I am your French tutor. What is your name?",
+        km: "សួស្តី! ខ្ញុំគឺជាគ្រូបង្រៀនភាសាបារាំងរបស់អ្នក។ តើអ្នកឈ្មោះអ្វី?",
+        tip: "Try answering: « Bonjour, je m'appelle [Your Name] ! »"
+      }
+    ];
+    let isTutorLoading = false;
+    let isTutorRecording = false;
+
+    // =========================================================================
+    // 4. MULTI-VOICE SPEECH SYNTHESIS (FRENCH, ENGLISH, KHMER)
+    // =========================================================================
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      availableAllVoices = window.speechSynthesis.getVoices();
+      availableFrenchVoices = availableAllVoices.filter((v) => v.lang.toLowerCase().startsWith('fr'));
+
+      const select = document.getElementById('voiceSelect');
+      if (!select) return;
+
+      const currentVal = select.value;
+      select.innerHTML = `<option value="">Auto Best (fr-FR)</option>`;
+      availableFrenchVoices.forEach((v) => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name.replace(/Microsoft |Google |Apple /g, '')} (${v.lang})`;
+        select.appendChild(opt);
+      });
+
+      if (currentVal && availableFrenchVoices.some((v) => v.voiceURI === currentVal)) {
+        select.value = currentVal;
+      } else if (availableFrenchVoices.length > 0 && !selectedVoiceURI) {
+        const preferred =
+          availableFrenchVoices.find((v) => v.lang === 'fr-FR' && (v.name.includes('Google') || v.name.includes('Thomas') || v.name.includes('Amelie') || v.name.includes('Denise'))) ||
+          availableFrenchVoices[0];
+        if (preferred) {
+          selectedVoiceURI = preferred.voiceURI;
+          select.value = preferred.voiceURI;
+        }
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function handleVoiceChange(uri) {
+      selectedVoiceURI = uri;
+      speakFrench("Bonjour et bienvenue !");
+    }
+
+    function cleanTextForSpeech(text) {
+      return text
+        .replace(/\/.*?\//g, '') // remove IPA slashes
+        .replace(/\[.*?\]/g, '') // remove phonetic brackets
+        .replace(/•/g, ', ')
+        .replace(/→/g, ', ')
+        .replace(/_/g, ' ')
+        .trim();
+    }
+
+    function speakFrench(text, event, customRate = null, onEndCallback = null) {
+      if (event) event.stopPropagation();
+
+      if (!('speechSynthesis' in window)) {
+        showToast("⚠️", "Text-to-speech is not supported in this browser.");
+        return;
+      }
+
+      const cleanText = cleanTextForSpeech(text);
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.lang = 'fr-FR';
+      utterance.rate = customRate !== null ? customRate : speechRate;
+
+      const chosenVoice =
+        availableFrenchVoices.find((v) => v.voiceURI === selectedVoiceURI) ||
+        availableFrenchVoices.find((v) => v.lang === 'fr-FR') ||
+        availableFrenchVoices[0];
+
+      if (chosenVoice) {
+        utterance.voice = chosenVoice;
+      }
+
+      if (onEndCallback) {
+        utterance.onend = onEndCallback;
+        utterance.onerror = onEndCallback;
+      }
+
+      if (!isAutoPlaying) {
+        const speedTag = utterance.rate < 1.0 ? " (Slow 0.7x)" : "";
+        showToast("🇫🇷", `Écoute${speedTag} : "${cleanText}"`);
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakLanguage(text, langCode, label, event) {
+      if (event) event.stopPropagation();
+      if (!('speechSynthesis' in window)) {
+        showToast("⚠️", "Speech synthesis not supported.");
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = langCode;
+      utterance.rate = 0.95;
+
+      const matchingVoice = availableAllVoices.find((v) =>
+        v.lang.toLowerCase().startsWith(langCode.split('-')[0].toLowerCase())
+      );
+
+      if (matchingVoice) {
+        utterance.voice = matchingVoice;
+        showToast(label, text);
+      } else if (langCode.startsWith('km')) {
+        showToast("🇰🇭", "No local Khmer TTS voice installed on this OS — attempting playback...");
+      } else {
+        showToast(label, text);
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function toggleSpeechRate() {
+      speechRate = speechRate === 1.0 ? 0.75 : 1.0;
+      document.getElementById('speedLabel').textContent = `${speechRate}x`;
+      showToast("⏱️", `Default speed: ${speechRate === 1.0 ? 'Normal (1.0x)' : 'Slow practice (0.75x)'}`);
+    }
+
+    // =========================================================================
+    // 5. SEQUENTIAL "PLAY ALL LESSON AUDIO" ENGINE
+    // =========================================================================
+    function startAutoPlayLesson(lessonId) {
+      if (isAutoPlaying) {
+        stopAutoPlay();
+        return;
+      }
+
+      const lesson = LESSONS.find((l) => l.id === lessonId);
+      if (!lesson) return;
+
+      autoPlayQueue = [];
+      lesson.vocabulary.forEach((item, idx) => {
+        autoPlayQueue.push({ key: `L${lesson.id}-V${idx}`, fr: item.fr });
+      });
+      lesson.phrases.forEach((item, idx) => {
+        autoPlayQueue.push({ key: `L${lesson.id}-P${idx}`, fr: item.fr });
+      });
+
+      if (autoPlayQueue.length === 0) return;
+
+      isAutoPlaying = true;
+      autoPlayIndex = 0;
+      playNextInQueue();
+    }
+
+    function playNextInQueue() {
+      if (!isAutoPlaying || autoPlayIndex >= autoPlayQueue.length) {
+        stopAutoPlay();
+        showToast("✅", "Finished reading lesson audio!");
+        return;
+      }
+
+      const current = autoPlayQueue[autoPlayIndex];
+      activeHighlightKey = current.key;
+      renderMain();
+
+      const el = document.getElementById(`card-${current.key}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      speakFrench(current.fr, null, speechRate, () => {
+        if (!isAutoPlaying) return;
+        setTimeout(() => {
+          autoPlayIndex++;
+          playNextInQueue();
+        }, 550);
+      });
+    }
+
+    function stopAutoPlay() {
+      isAutoPlaying = false;
+      autoPlayIndex = -1;
+      activeHighlightKey = null;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      renderMain();
+    }
+
+    // =========================================================================
+    // 6. PRONUNCIATION PRACTICE ("SPEAK & CHECK" MICROPHONE ENGINE)
+    // =========================================================================
+    function normalizeFrenchForCompare(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function computeSimilarity(target, spoken) {
+      const a = normalizeFrenchForCompare(target).split(" ").filter(Boolean);
+      const b = normalizeFrenchForCompare(spoken).split(" ").filter(Boolean);
+      if (a.length === 0 || b.length === 0) return 0;
+
+      let matches = 0;
+      a.forEach((word) => {
+        if (b.includes(word)) matches++;
+      });
+      return Math.round((matches / a.length) * 100);
+    }
+
+    function practicePronunciation(targetFr, cardKey, event) {
+      if (event) event.stopPropagation();
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast("⚠️", "Speech recognition requires Chrome, Edge, or Safari.");
+        return;
+      }
+
+      if (activeRecordingKey === cardKey && recognitionInstance) {
+        recognitionInstance.stop();
+        activeRecordingKey = null;
+        renderMain();
+        return;
+      }
+
+      if (isAutoPlaying) stopAutoPlay();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+      // Use the primary part before '/' or '•' if multiple options exist
+      const primaryPhrase = targetFr.split(/[•—]/)[0].trim();
+
+      recognitionInstance = new SpeechRecognition();
+      recognitionInstance.lang = 'fr-FR';
+      recognitionInstance.interimResults = false;
+      recognitionInstance.maxAlternatives = 1;
+
+      activeRecordingKey = cardKey;
+      renderMain();
+      showToast("🎤", `Speak now in French: "${primaryPhrase}"`);
+
+      recognitionInstance.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        const score = computeSimilarity(primaryPhrase, transcript);
+        let feedback = "Essayez encore (Try again)";
+        if (score >= 80) feedback = "Très bien ! (Excellent!)";
+        else if (score >= 50) feedback = "Pas mal ! (Good effort!)";
+
+        micResults[cardKey] = { transcript, score, feedback };
+        activeRecordingKey = null;
+        renderMain();
+      };
+
+      recognitionInstance.onerror = (e) => {
+        activeRecordingKey = null;
+        renderMain();
+        showToast("⚠️", `Mic error: ${e.error === 'not-allowed' ? 'Please allow microphone access.' : 'Could not hear clearly, try again.'}`);
+      };
+
+      recognitionInstance.onend = () => {
+        activeRecordingKey = null;
+        renderMain();
+      };
+
+      recognitionInstance.start();
+    }
+
+    // =========================================================================
+    // 7. GEMINI AI FRENCH VOICE TUTOR (CONVERSATIONAL PRACTICE)
+    // =========================================================================
+    async function callGeminiTutor(userFrenchText) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `You are a friendly, encouraging French A1.1 tutor helping a beginner Cambodian student who speaks Khmer and English.
+Keep your French reply simple, natural, and strictly at beginner A1.1 level (using vocabulary from "Bonjour et bienvenue ! A1.1": greetings, name, age, nationality, profession, likes/dislikes, directions, food/drinks, shopping).
+Always return valid JSON with this exact structure:
+{
+  "fr": "Your short French response (1-2 simple sentences)",
+  "en": "Natural English translation of your French response",
+  "km": "Natural Khmer translation (ភាសាខ្មែរ) of your French response",
+  "tip": "Brief encouraging feedback on the student's French + a suggested A1.1 reply they can say next"
+}`;
+
+      const payload = {
+        contents: [
+          {
+            parts: [
+              {
+                text: `Conversation history:\n${tutorMessages
+                  .slice(-4)
+                  .map((m) => `${m.role === 'user' ? 'Student' : 'Tutor'}: ${m.fr}`)
+                  .join('\n')}\n\nStudent just said: "${userFrenchText}"`
+              }
+            ]
+          }
+        ],
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              fr: { type: "STRING" },
+              en: { type: "STRING" },
+              km: { type: "STRING" },
+              tip: { type: "STRING" }
+            },
+            required: ["fr", "en", "km", "tip"]
+          }
+        }
+      };
+
+      // Exponential backoff retry
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const result = await response.json();
+          const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawJson) throw new Error("Empty model response");
+          return JSON.parse(rawJson);
+        } catch (err) {
+          if (attempt === delays.length) {
+            return {
+              fr: "Très bien ! Tu parles bien français. Comment ça va aujourd'hui ?",
+              en: "Very good! You speak French well. How are you today?",
+              km: "ល្អណាស់! អ្នកនិយាយភាសាបារាំងបានល្អ។ តើថ្ងៃនេះអ្នកសុខសប្បាយជាទេ?",
+              tip: "Reply with: « Ça va très bien, merci ! Et vous ? »"
+            };
+          }
+          await new Promise((res) => setTimeout(res, delays[attempt]));
+        }
+      }
+    }
+
+    async function sendTutorMessage(customText = null) {
+      const inputEl = document.getElementById('tutorTextInput');
+      const text = (customText !== null ? customText : inputEl?.value || "").trim();
+      if (!text || isTutorLoading) return;
+
+      if (inputEl) inputEl.value = "";
+      tutorMessages.push({ role: "user", fr: text });
+      isTutorLoading = true;
+      renderTutorMode();
+
+      const reply = await callGeminiTutor(text);
+      tutorMessages.push({
+        role: "model",
+        fr: reply.fr,
+        en: reply.en,
+        km: reply.km,
+        tip: reply.tip
+      });
+
+      isTutorLoading = false;
+      renderTutorMode();
+      speakFrench(reply.fr);
+    }
+
+    function startTutorVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast("⚠️", "Voice input requires Chrome, Edge, or Safari.");
+        return;
+      }
+
+      if (isTutorRecording && recognitionInstance) {
+        recognitionInstance.stop();
+        isTutorRecording = false;
+        renderTutorMode();
+        return;
+      }
+
+      recognitionInstance = new SpeechRecognition();
+      recognitionInstance.lang = 'fr-FR';
+      recognitionInstance.interimResults = false;
+
+      isTutorRecording = true;
+      renderTutorMode();
+      showToast("🎙️", "Listening... Speak French to your AI Tutor!");
+
+      recognitionInstance.onresult = (e) => {
+        const spokenText = e.results[0][0].transcript;
+        isTutorRecording = false;
+        sendTutorMessage(spokenText);
+      };
+
+      recognitionInstance.onerror = () => {
+        isTutorRecording = false;
+        renderTutorMode();
+        showToast("⚠️", "Could not hear voice clearly. Try typing or speaking again.");
+      };
+
+      recognitionInstance.onend = () => {
+        isTutorRecording = false;
+        renderTutorMode();
+      };
+
+      recognitionInstance.start();
+    }
+
+    // =========================================================================
+    // 8. NAVIGATION, SEARCH & TRANSLATION TOGGLES
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(icon, msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 2600);
+    }
+
+    function selectTab(tabId) {
+      if (isAutoPlaying) stopAutoPlay();
+      activeTab = tabId;
+      searchQuery = "";
+      document.getElementById('searchInput').value = "";
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderSidebar();
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleGlobalTranslations() {
+      hideTranslations = !hideTranslations;
+      revealedCards.clear();
+
+      const labelDesktop = hideTranslations ? "Show All Translations" : "Self-Test (Hide EN/KM)";
+      const labelMobile = hideTranslations ? "Show" : "Hide";
+      const icon = hideTranslations ? "🙈" : "👁️";
+
+      document.getElementById('desktopToggleLabel').textContent = labelDesktop;
+      document.getElementById('desktopEyeIcon').textContent = icon;
+      document.getElementById('mobileToggleLabel').textContent = labelMobile;
+      document.getElementById('mobileEyeIcon').textContent = icon;
+
+      renderMain();
+    }
+
+    function toggleCardReveal(cardKey) {
+      if (!hideTranslations) return;
+      if (revealedCards.has(cardKey)) {
+        revealedCards.delete(cardKey);
+      } else {
+        revealedCards.add(cardKey);
+      }
+      renderMain();
+    }
+
+    function handleSearch(val) {
+      if (isAutoPlaying) stopAutoPlay();
+      searchQuery = val.trim().toLowerCase();
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (searchQuery.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderMain();
+    }
+
+    function clearSearch() {
+      searchQuery = "";
+      document.getElementById('searchInput').value = "";
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderMain();
+    }
+
+    // =========================================================================
+    // 9. UI RENDERING FUNCTIONS
+    // =========================================================================
+    function renderSidebar() {
+      const nav = document.getElementById('lessonNav');
+      let html = LESSONS.map((lesson) => {
+        const isActive = activeTab === lesson.id && !searchQuery;
+        return `
+          <button
+            onclick="selectTab(${lesson.id})"
+            class="text-left shrink-0 lg:shrink rounded-2xl px-3.5 py-2.5 transition border cursor-pointer ${
+              isActive
+                ? 'bg-french text-white border-french shadow-sm'
+                : 'bg-card hover:bg-stone-100/90 text-ink border-stone-200/70'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider ${isActive ? 'text-blue-200' : 'text-french'}">
+                ${lesson.number}
+              </span>
+              <span class="text-[11px] khmer-text ${isActive ? 'text-blue-100' : 'text-muted'}">
+                មេរៀនទី ${lesson.id}
+              </span>
+            </div>
+            <div class="font-bold text-sm truncate mt-0.5">${lesson.title}</div>
+            <div class="text-xs truncate khmer-text ${isActive ? 'text-blue-100' : 'text-muted'}">
+              ${lesson.enTitle} • ${lesson.kmTitle}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // AI Voice Tutor Tab
+      const isTutor = activeTab === 'tutor' && !searchQuery;
+      html += `
+        <button
+          onclick="selectTab('tutor')"
+          class="text-left shrink-0 lg:shrink rounded-2xl px-3.5 py-3 transition border cursor-pointer mt-0 lg:mt-2 ${
+            isTutor
+              ? 'bg-ink text-white border-ink shadow-sm'
+              : 'bg-frenchLight/80 hover:bg-frenchLight text-ink border-blue-200'
+          }"
+        >
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider ${isTutor ? 'text-blue-300' : 'text-french'}">
+              🎙️ AI Voice Tutor
+            </span>
+            <span class="text-xs khmer-text ${isTutor ? 'text-stone-300' : 'text-muted'}">សន្ទនា AI</span>
+          </div>
+          <div class="font-bold text-sm mt-0.5">Practice Conversation</div>
+          <div class="text-xs khmer-text ${isTutor ? 'text-stone-300' : 'text-muted'}">Speak &amp; listen with Gemini</div>
+        </button>
+      `;
+
+      // Audio Quiz Mode Button
+      const isQuiz = activeTab === 'quiz' && !searchQuery;
+      html += `
+        <button
+          onclick="selectTab('quiz')"
+          class="text-left shrink-0 lg:shrink rounded-2xl px-3.5 py-3 transition border cursor-pointer ${
+            isQuiz
+              ? 'bg-amberAccent text-white border-amberAccent shadow-sm'
+              : 'bg-amberLight/70 hover:bg-amberLight text-ink border-amber-200'
+          }"
+        >
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider ${isQuiz ? 'text-amber-100' : 'text-amberAccent'}">
+              🎧 Audio Quiz
+            </span>
+            <span class="text-xs khmer-text ${isQuiz ? 'text-amber-100' : 'text-amberAccent'}">តេស្តស្តាប់</span>
+          </div>
+          <div class="font-bold text-sm mt-0.5">Listening &amp; Grammar</div>
+          <div class="text-xs khmer-text ${isQuiz ? 'text-amber-100' : 'text-muted'}">Test all 8 lessons</div>
+        </button>
+      `;
+
+      nav.innerHTML = html;
+    }
+
+    function renderFlashcard(item, cardKey) {
+      const isHidden = hideTranslations && !revealedCards.has(cardKey);
+      const isHighlighted = activeHighlightKey === cardKey;
+      const isRecording = activeRecordingKey === cardKey;
+      const micData = micResults[cardKey];
+
+      const safeFr = item.fr.replace(/'/g, "\\'");
+      const safeEn = item.en.replace(/'/g, "\\'");
+      const safeKm = item.km.replace(/'/g, "\\'");
+
+      return `
+        <div
+          id="card-${cardKey}"
+          onclick="toggleCardReveal('${cardKey}')"
+          class="group bg-card rounded-2xl p-5 border transition flex flex-col justify-between ${
+            isHighlighted
+              ? 'border-french ring-2 ring-french/40 shadow-md bg-frenchLight/20'
+              : 'border-stone-200/80 shadow-sm hover:shadow-md hover:border-french/40'
+          } ${hideTranslations ? 'cursor-pointer' : ''}"
+        >
+          <div>
+            <!-- Top Row: Category Badge & Multi-Speed Audio + Mic Controls -->
+            <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+              <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-canvas text-muted">
+                ${item.tag}
+              </span>
+
+              <div class="flex items-center gap-1.5">
+                <!-- Normal French Audio -->
+                <button
+                  onclick="speakFrench('${safeFr}', event, 1.0)"
+                  class="inline-flex items-center gap-1 text-xs font-semibold text-french bg-frenchLight hover:bg-french hover:text-white px-2.5 py-1.5 rounded-xl transition cursor-pointer"
+                  title="Listen Normal (1.0x)"
+                >
+                  <span>🔊</span>
+                  <span>1.0x</span>
+                </button>
+
+                <!-- Slow French Audio -->
+                <button
+                  onclick="speakFrench('${safeFr}', event, 0.7)"
+                  class="inline-flex items-center gap-1 text-xs font-semibold text-amberAccent bg-amberLight/70 hover:bg-amberAccent hover:text-white px-2 py-1.5 rounded-xl transition cursor-pointer"
+                  title="Listen Slowly (0.7x)"
+                >
+                  <span>🐢</span>
+                  <span>0.7x</span>
+                </button>
+
+                <!-- Microphone Practice Button -->
+                <button
+                  onclick="practicePronunciation('${safeFr}', '${cardKey}', event)"
+                  class="relative inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-xl transition cursor-pointer ${
+                    isRecording
+                      ? 'bg-rose-600 text-white mic-recording'
+                      : 'bg-stone-100 hover:bg-stone-200 text-ink'
+                  }"
+                  title="Practice speaking in French"
+                >
+                  <span>🎤</span>
+                  <span>${isRecording ? 'Stop' : 'Speak'}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- French Headword + IPA -->
+            <h4 class="text-lg sm:text-xl font-bold text-french leading-snug">
+              ${item.fr}
+            </h4>
+            ${
+              item.ipa
+                ? `<p class="text-xs font-mono text-amberAccent mt-0.5 mb-3">${item.ipa}</p>`
+                : `<div class="mb-3"></div>`
+            }
+          </div>
+
+          <!-- Pronunciation Feedback Banner (if practiced) -->
+          ${
+            micData
+              ? `<div class="mb-3 p-2.5 rounded-xl text-xs border ${
+                  micData.score >= 80
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                    : micData.score >= 50
+                    ? 'bg-amber-50 border-amber-200 text-amber-900'
+                    : 'bg-rose-50 border-rose-200 text-rose-900'
+                }">
+                  <div class="flex items-center justify-between font-bold">
+                    <span>${micData.feedback}</span>
+                    <span>${micData.score}%</span>
+                  </div>
+                  <div class="mt-0.5 opacity-85">You said: <em>"${micData.transcript}"</em></div>
+                </div>`
+              : ''
+          }
+
+          <!-- English & Khmer Translations with Audio Buttons -->
+          <div class="pt-3 border-t border-stone-100">
+            ${
+              isHidden
+                ? `<div class="py-2 px-3 rounded-xl bg-canvas text-center text-xs font-medium text-muted">
+                     Tap card to reveal English &amp; ភាសាខ្មែរ
+                   </div>`
+                : `<div class="flex items-start justify-between gap-2 mb-1.5">
+                     <p class="text-sm text-muted font-medium leading-relaxed">
+                       🇬🇧 ${item.en}
+                     </p>
+                     <button
+                       onclick="speakLanguage('${safeEn}', 'en-US', '🇬🇧', event)"
+                       class="text-xs text-stone-400 hover:text-ink px-1.5 py-0.5 rounded hover:bg-stone-100 shrink-0 cursor-pointer"
+                       title="Listen in English"
+                     >
+                       🔈
+                     </button>
+                   </div>
+                   <div class="flex items-start justify-between gap-2">
+                     <p class="text-base text-ink khmer-text">
+                       🇰🇭 ${item.km}
+                     </p>
+                     <button
+                       onclick="speakLanguage('${safeKm}', 'km-KH', '🇰🇭', event)"
+                       class="text-xs text-stone-400 hover:text-ink px-1.5 py-0.5 rounded hover:bg-stone-100 shrink-0 cursor-pointer"
+                       title="Listen in Khmer (if supported by device)"
+                     >
+                       🔈
+                     </button>
+                   </div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSearchResults() {
+      const main = document.getElementById('mainContent');
+      let matches = [];
+
+      LESSONS.forEach((lesson) => {
+        lesson.vocabulary.forEach((v, idx) => {
+          if (
+            v.fr.toLowerCase().includes(searchQuery) ||
+            v.en.toLowerCase().includes(searchQuery) ||
+            v.km.toLowerCase().includes(searchQuery)
+          ) {
+            matches.push({ ...v, tag: `${lesson.number} • ${v.tag}`, key: `search-v-${lesson.id}-${idx}` });
+          }
+        });
+        lesson.phrases.forEach((p, idx) => {
+          if (
+            p.fr.toLowerCase().includes(searchQuery) ||
+            p.en.toLowerCase().includes(searchQuery) ||
+            p.km.toLowerCase().includes(searchQuery)
+          ) {
+            matches.push({ ...p, tag: `${lesson.number} • ${p.tag}`, key: `search-p-${lesson.id}-${idx}` });
+          }
+        });
+      });
+
+      main.innerHTML = `
+        <div class="bg-card rounded-2xl p-6 border border-stone-200/80 shadow-sm">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 class="text-xl font-bold text-ink">Search Results for "${searchQuery}"</h2>
+              <p class="text-sm text-muted khmer-text">Found ${matches.length} matching item(s) across Lessons 1–8</p>
+            </div>
+            <button onclick="clearSearch()" class="px-3.5 py-2 rounded-xl bg-canvas hover:bg-stone-200 text-xs font-semibold text-ink transition cursor-pointer">
+              Clear Search
+            </button>
+          </div>
+        </div>
+
+        ${
+          matches.length === 0
+            ? `<div class="bg-card rounded-2xl p-10 text-center border border-stone-200/80">
+                 <p class="text-muted text-sm">No matching words or phrases found. Try searching for "bonjour", "age", "manger", or "សួស្តី".</p>
+               </div>`
+            : `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 ${matches.map((m) => renderFlashcard(m, m.key)).join('')}
+               </div>`
+        }
+      `;
+    }
+
+    function renderTutorMode() {
+      const main = document.getElementById('mainContent');
+      const starterChips = [
+        "Bonjour ! Je m'appelle...",
+        "Ça va très bien, merci !",
+        "J'ai 22 ans et je suis cambodgien.",
+        "J'aime le football et la musique.",
+        "Je voudrais un café, s'il vous plaît."
+      ];
+
+      main.innerHTML = `
+        <div class="bg-card rounded-2xl p-6 border border-stone-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-french bg-frenchLight px-2.5 py-1 rounded-full">
+              🎙️ Gemini AI Voice Coach • គ្រូបង្រៀនសន្ទនា AI
+            </span>
+            <h2 class="text-2xl font-bold text-ink mt-2">Interactive French A1.1 Voice Tutor</h2>
+            <p class="text-sm text-muted khmer-text mt-0.5">Speak or type in French. The AI tutor replies with spoken French audio, English &amp; Khmer translations, and beginner tips.</p>
+          </div>
+        </div>
+
+        <!-- Chat Thread -->
+        <div class="bg-card rounded-2xl p-4 sm:p-6 border border-stone-200/80 shadow-sm space-y-4">
+          <div class="space-y-4 max-h-[460px] overflow-y-auto pr-1">
+            ${tutorMessages
+              .map((msg) => {
+                if (msg.role === 'user') {
+                  return `
+                    <div class="flex justify-end">
+                      <div class="bg-french text-white rounded-2xl rounded-br-sm px-4 py-3 max-w-md shadow-sm">
+                        <div class="text-xs text-blue-200 font-semibold mb-0.5">You (Étudiant)</div>
+                        <p class="text-sm sm:text-base font-medium">${msg.fr}</p>
+                      </div>
+                    </div>
+                  `;
+                } else {
+                  const safeFr = msg.fr.replace(/'/g, "\\'");
+                  return `
+                    <div class="flex justify-start">
+                      <div class="bg-canvas border border-stone-200/80 rounded-2xl rounded-bl-sm p-4 max-w-xl space-y-2">
+                        <div class="flex items-center justify-between gap-3">
+                          <span class="text-xs font-bold text-french uppercase tracking-wider">🇫🇷 Professeur AI</span>
+                          <div class="flex items-center gap-1.5">
+                            <button
+                              onclick="speakFrench('${safeFr}', event, 1.0)"
+                              class="text-xs font-semibold bg-frenchLight text-french hover:bg-french hover:text-white px-2.5 py-1 rounded-lg transition cursor-pointer"
+                            >
+                              🔊 1.0x
+                            </button>
+                            <button
+                              onclick="speakFrench('${safeFr}', event, 0.7)"
+                              class="text-xs font-semibold bg-amberLight text-amberAccent hover:bg-amberAccent hover:text-white px-2 py-1 rounded-lg transition cursor-pointer"
+                            >
+                              🐢 0.7x
+                            </button>
+                          </div>
+                        </div>
+                        <p class="text-base sm:text-lg font-bold text-ink">${msg.fr}</p>
+                        <p class="text-xs sm:text-sm text-muted">🇬🇧 ${msg.en}</p>
+                        <p class="text-sm text-ink khmer-text">🇰🇭 ${msg.km}</p>
+                        ${
+                          msg.tip
+                            ? `<div class="mt-2 pt-2 border-t border-stone-200/70 text-xs text-amberAccent font-medium">
+                                 💡 ${msg.tip}
+                               </div>`
+                            : ''
+                        }
+                      </div>
+                    </div>
+                  `;
+                }
+              })
+              .join('')}
+
+            ${
+              isTutorLoading
+                ? `<div class="flex justify-start">
+                     <div class="bg-canvas border border-stone-200 rounded-2xl px-4 py-3 text-xs font-semibold text-muted animate-pulse">
+                       🇫🇷 Professeur AI is thinking &amp; preparing audio...
+                     </div>
+                   </div>`
+                : ''
+            }
+          </div>
+
+          <!-- Quick Starter Prompts -->
+          <div class="pt-3 border-t border-stone-100">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-muted mb-2">Quick Phrases (Click to Send &amp; Hear):</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${starterChips
+                .map(
+                  (chip) => `
+                <button
+                  onclick="sendTutorMessage('${chip.replace(/'/g, "\\'")}')"
+                  class="text-xs bg-canvas hover:bg-frenchLight text-ink hover:text-french border border-stone-200 px-3 py-1.5 rounded-xl transition cursor-pointer"
+                >
+                  ${chip}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <!-- Input & Mic Bar -->
+          <form onsubmit="event.preventDefault(); sendTutorMessage();" class="flex items-center gap-2 pt-2">
+            <button
+              type="button"
+              onclick="startTutorVoiceInput()"
+              class="relative shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-xl font-bold transition cursor-pointer ${
+                isTutorRecording
+                  ? 'bg-rose-600 text-white mic-recording'
+                  : 'bg-amberLight text-amberAccent hover:bg-amber-200'
+              }"
+              title="Speak in French (fr-FR)"
+            >
+              🎤
+            </button>
+            <input
+              id="tutorTextInput"
+              type="text"
+              placeholder="Type or click 🎤 to speak in French..."
+              class="flex-1 px-4 py-2.5 rounded-xl bg-canvas border border-stone-200 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-french/30 focus:border-french"
+            />
+            <button
+              type="submit"
+              class="shrink-0 px-5 py-2.5 rounded-xl bg-french hover:bg-blue-700 text-white font-semibold text-sm transition cursor-pointer"
+            >
+              Send
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderQuizMode() {
+      const main = document.getElementById('mainContent');
+      const total = QUIZ_BANK.length;
+      let score = 0;
+      QUIZ_BANK.forEach((q, idx) => {
+        if (quizAnswers[idx] !== undefined && q.options[quizAnswers[idx]].correct) {
+          score++;
+        }
+      });
+
+      main.innerHTML = `
+        <div class="bg-card rounded-2xl p-6 border border-stone-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amberAccent bg-amberLight px-2.5 py-1 rounded-full">
+              🎧 Listening &amp; Comprehension • ការធ្វើតេស្តស្តាប់
+            </span>
+            <h2 class="text-2xl font-bold text-ink mt-2">A1.1 Audio &amp; Trilingual Quiz</h2>
+            <p class="text-sm text-muted khmer-text mt-0.5">Click <strong>🔊 Écouter l'audio</strong> on each question, listen carefully, and pick the right answer.</p>
+          </div>
+          <div class="bg-canvas px-5 py-3 rounded-2xl border border-stone-200 text-center shrink-0">
+            <div class="text-xs font-bold uppercase text-muted">Score</div>
+            <div class="text-2xl font-bold text-french">${score} / ${total}</div>
+            <button onclick="resetQuiz()" class="text-xs font-semibold text-amberAccent hover:underline mt-1 cursor-pointer">
+              Reset Quiz
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          ${QUIZ_BANK.map((item, qIdx) => {
+            const selectedIdx = quizAnswers[qIdx];
+            const isAnswered = selectedIdx !== undefined;
+            const safeAudio = item.audioPrompt.replace(/'/g, "\\'");
+            return `
+              <div class="bg-card rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <span class="text-xs font-bold text-french bg-frenchLight px-2.5 py-0.5 rounded-full">${item.lesson}</span>
+                    <h3 class="text-base sm:text-lg font-bold text-ink mt-2">${qIdx + 1}. ${item.qFr}</h3>
+                    <p class="text-xs text-muted mt-0.5">${item.qEn}</p>
+                    <p class="text-sm text-ink khmer-text mt-0.5">${item.qKm}</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button
+                      onclick="speakFrench('${safeAudio}', event, 1.0)"
+                      class="px-3.5 py-2 rounded-xl bg-french hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer shadow-sm"
+                    >
+                      🔊 Écouter (1.0x)
+                    </button>
+                    <button
+                      onclick="speakFrench('${safeAudio}', event, 0.7)"
+                      class="px-3 py-2 rounded-xl bg-amberLight hover:bg-amber-200 text-amberAccent text-xs font-semibold transition cursor-pointer"
+                    >
+                      🐢 0.7x
+                    </button>
+                  </div>
+                </div>
+
+                ${
+                  isAnswered
+                    ? `<div class="px-3.5 py-2 rounded-xl bg-frenchLight/60 border border-blue-200 text-xs text-french font-medium">
+                         Transcript: <strong>"${item.audioPrompt}"</strong>
+                       </div>`
+                    : ''
+                }
+
+                <div class="grid grid-cols-1 gap-2.5">
+                  ${item.options
+                    .map((opt, oIdx) => {
+                      let btnStyle = "bg-canvas hover:bg-stone-200/70 border-stone-200 text-ink";
+                      let statusBadge = "";
+
+                      if (isAnswered) {
+                        if (opt.correct) {
+                          btnStyle = "bg-emerald-50 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500";
+                          statusBadge = `<span class="text-xs font-bold text-emerald-700 shrink-0">✓ Correct</span>`;
+                        } else if (selectedIdx === oIdx) {
+                          btnStyle = "bg-rose-50 border-rose-400 text-rose-950";
+                          statusBadge = `<span class="text-xs font-bold text-rose-700 shrink-0">✕ Try again</span>`;
+                        } else {
+                          btnStyle = "bg-canvas/60 border-stone-200/60 text-stone-400";
+                        }
+                      }
+
+                      return `
+                        <button
+                          onclick="answerQuiz(${qIdx}, ${oIdx})"
+                          class="w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-3 cursor-pointer ${btnStyle}"
+                        >
+                          <div>
+                            <div class="font-bold text-sm">${opt.fr}</div>
+                            <div class="text-xs opacity-80 khmer-text mt-0.5">${opt.en} • ${opt.km}</div>
+                          </div>
+                          ${statusBadge}
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      quizAnswers[qIdx] = oIdx;
+      const opt = QUIZ_BANK[qIdx].options[oIdx];
+      speakFrench(opt.fr);
+      renderQuizMode();
+    }
+
+    function resetQuiz() {
+      quizAnswers = {};
+      renderQuizMode();
+    }
+
+    function renderLesson(lesson) {
+      const main = document.getElementById('mainContent');
+      const prevId = lesson.id > 1 ? lesson.id - 1 : null;
+      const nextId = lesson.id < LESSONS.length ? lesson.id + 1 : 'tutor';
+
+      main.innerHTML = `
+        <!-- Lesson Hero Banner with Auto-Play Audio Controls -->
+        <section class="bg-card rounded-2xl p-6 sm:p-7 border border-stone-200/80 shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-french bg-frenchLight px-3 py-1 rounded-full mb-2">
+                <span>${lesson.number}</span>
+                <span>•</span>
+                <span class="khmer-text">មេរៀនទី ${lesson.id}</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight">${lesson.title}</h2>
+              <p class="text-base sm:text-lg text-muted khmer-text mt-1">
+                ${lesson.enTitle} <span class="mx-1.5 text-stone-300">|</span> <span class="text-ink font-semibold">${lesson.kmTitle}</span>
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                onclick="speakFrench('${lesson.title.replace(/'/g, "\\'")}', event)"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-frenchLight hover:bg-blue-100 text-french font-semibold text-xs sm:text-sm transition cursor-pointer"
+              >
+                <span>🔊</span>
+                <span>Title</span>
+              </button>
+
+              <button
+                onclick="startAutoPlayLesson(${lesson.id})"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm shadow-sm transition cursor-pointer ${
+                  isAutoPlaying
+                    ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                    : 'bg-french hover:bg-blue-700 text-white'
+                }"
+              >
+                <span>${isAutoPlaying ? '⏹️' : '▶️'}</span>
+                <span>${isAutoPlaying ? 'Stop Lesson Audio' : 'Play All Lesson Audio'}</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 1: Vocabulaire -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-lg font-bold text-ink flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-frenchLight text-french flex items-center justify-center text-sm">1</span>
+              <span>Vocabulaire <span class="text-sm font-normal text-muted khmer-text">(Vocabulary • វាក្យសព្ទ)</span></span>
+            </h3>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${lesson.vocabulary.map((item, idx) => renderFlashcard(item, `L${lesson.id}-V${idx}`)).join('')}
+          </div>
+        </section>
+
+        <!-- Section 2: Guide de communication -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-lg font-bold text-ink flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-frenchLight text-french flex items-center justify-center text-sm">2</span>
+              <span>Guide de communication <span class="text-sm font-normal text-muted khmer-text">(Key Phrases • ឃ្លាសន្ទនាសំខាន់ៗ)</span></span>
+            </h3>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${lesson.phrases.map((item, idx) => renderFlashcard(item, `L${lesson.id}-P${idx}`)).join('')}
+          </div>
+        </section>
+
+        <!-- Section 3: Dialogues & Mises en situation -->
+        <section class="space-y-3">
+          <div class="px-1">
+            <h3 class="text-lg font-bold text-ink flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-frenchLight text-french flex items-center justify-center text-sm">3</span>
+              <span>Dialogues <span class="text-sm font-normal text-muted khmer-text">(Conversations • ការសន្ទនា)</span></span>
+            </h3>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${lesson.dialogues
+              .map(
+                (dlg, dIdx) => `
+              <div class="bg-card rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-stone-100">
+                  <h4 class="font-bold text-base text-ink">${dlg.title}</h4>
+                  <button
+                    onclick="speakFrench('${dlg.lines.map((l) => l.fr).join(' ... ').replace(/'/g, "\\'")}', event)"
+                    class="inline-flex items-center gap-1 text-xs font-semibold bg-frenchLight text-french hover:bg-french hover:text-white px-2.5 py-1.5 rounded-xl transition cursor-pointer shrink-0"
+                  >
+                    <span>▶️</span>
+                    <span>Play All</span>
+                  </button>
+                </div>
+                <div class="space-y-3">
+                  ${dlg.lines
+                    .map((line, lIdx) => {
+                      const lineKey = `L${lesson.id}-D${dIdx}-L${lIdx}`;
+                      const safeLineFr = line.fr.replace(/'/g, "\\'");
+                      const isLineRec = activeRecordingKey === lineKey;
+                      const lineMic = micResults[lineKey];
+                      return `
+                        <div class="p-3 rounded-xl bg-canvas/80 border border-stone-200/60 space-y-1">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-french uppercase">${line.speaker}</span>
+                            <div class="flex items-center gap-1">
+                              <button
+                                onclick="speakFrench('${safeLineFr}', event, 1.0)"
+                                class="text-[11px] font-semibold bg-card hover:bg-french hover:text-white text-french border border-stone-200 px-2 py-0.5 rounded-lg transition cursor-pointer"
+                              >
+                                🔊
+                              </button>
+                              <button
+                                onclick="speakFrench('${safeLineFr}', event, 0.7)"
+                                class="text-[11px] font-semibold bg-card hover:bg-amberAccent hover:text-white text-amberAccent border border-stone-200 px-2 py-0.5 rounded-lg transition cursor-pointer"
+                              >
+                                🐢
+                              </button>
+                              <button
+                                onclick="practicePronunciation('${safeLineFr}', '${lineKey}', event)"
+                                class="relative text-[11px] font-semibold px-2 py-0.5 rounded-lg border transition cursor-pointer ${
+                                  isLineRec
+                                    ? 'bg-rose-600 text-white border-rose-600 mic-recording'
+                                    : 'bg-card hover:bg-stone-200 text-ink border-stone-200'
+                                }"
+                              >
+                                🎤
+                              </button>
+                            </div>
+                          </div>
+                          <p class="text-sm font-bold text-ink">${line.fr}</p>
+                          ${
+                            hideTranslations
+                              ? ''
+                              : `<p class="text-xs text-muted">🇬🇧 ${line.en}</p>
+                                 <p class="text-xs text-ink khmer-text">🇰🇭 ${line.km}</p>`
+                          }
+                          ${
+                            lineMic
+                              ? `<div class="text-[11px] font-semibold pt-1 ${
+                                   lineMic.score >= 75 ? 'text-emerald-700' : 'text-amberAccent'
+                                 }">
+                                   ${lineMic.feedback} (${lineMic.score}%) — "${lineMic.transcript}"
+                                 </div>`
+                              : ''
+                          }
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        </section>
+
+        <!-- Section 4: Grammaire -->
+        <section class="space-y-3">
+          <div class="px-1">
+            <h3 class="text-lg font-bold text-ink flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-frenchLight text-french flex items-center justify-center text-sm">4</span>
+              <span>Grammaire <span class="text-sm font-normal text-muted khmer-text">(Grammar Rules • វេយ្យាករណ៍)</span></span>
+            </h3>
+          </div>
+          <div class="space-y-4">
+            ${lesson.grammar
+              .map(
+                (g) => `
+              <div class="bg-card rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-sm space-y-3">
+                <h4 class="text-base sm:text-lg font-bold text-french">${g.rule}</h4>
+                <p class="text-sm text-muted leading-relaxed">🇬🇧 ${g.en}</p>
+                <p class="text-base text-ink khmer-text">🇰🇭 ${g.km}</p>
+                <div class="pt-2 flex flex-wrap gap-2">
+                  ${g.examples
+                    .map(
+                      (ex) => `
+                    <button
+                      onclick="speakFrench('${ex.replace(/'/g, "\\'")}', event)"
+                      class="inline-flex items-center gap-1.5 text-xs font-semibold bg-canvas hover:bg-frenchLight text-ink hover:text-french border border-stone-200 px-3 py-1.5 rounded-xl transition cursor-pointer"
+                    >
+                      <span>🔊</span>
+                      <span>${ex}</span>
+                    </button>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        </section>
+
+        <!-- Section 5: Phonétique & Interculturel -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Phonétique -->
+          <div class="bg-card rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-sm space-y-3">
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-amberAccent bg-amberLight px-2.5 py-1 rounded-full">
+              🗣️ Phonétique • ការបញ្ចេញសំឡេង
+            </span>
+            <h4 class="text-base font-bold text-ink">${lesson.phonetics.title}</h4>
+            <p class="text-sm text-muted leading-relaxed">🇬🇧 ${lesson.phonetics.enDesc}</p>
+            <p class="text-sm text-ink khmer-text">🇰🇭 ${lesson.phonetics.kmDesc}</p>
+            <div class="pt-2 flex flex-wrap gap-2">
+              ${lesson.phonetics.examples
+                .map(
+                  (ex) => `
+                <button
+                  onclick="speakFrench('${ex.replace(/'/g, "\\'")}', event, 0.75)"
+                  class="inline-flex items-center gap-1 text-xs font-semibold bg-amberLight/60 hover:bg-amberLight text-amber-900 px-2.5 py-1 rounded-lg transition cursor-pointer"
+                >
+                  <span>🔊</span>
+                  <span>${ex}</span>
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <!-- Interculturel -->
+          <div class="bg-card rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-sm space-y-3">
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-french bg-frenchLight px-2.5 py-1 rounded-full">
+              🌍 Interculturel • វប្បធម៌បារាំង
+            </span>
+            <h4 class="text-base font-bold text-ink">${lesson.culture.title}</h4>
+            <p class="text-sm text-muted leading-relaxed">🇬🇧 ${lesson.culture.en}</p>
+            <p class="text-sm text-ink khmer-text">🇰🇭 ${lesson.culture.km}</p>
+          </div>
+        </section>
+
+        <!-- Lesson Bottom Pagination -->
+        <div class="flex items-center justify-between pt-2 pb-6">
+          ${
+            prevId
+              ? `<button onclick="selectTab(${prevId})" class="px-4 py-2.5 rounded-xl bg-card hover:bg-stone-100 border border-stone-200 text-sm font-semibold text-ink transition cursor-pointer">
+                   ← Leçon ${prevId}
+                 </button>`
+              : `<div></div>`
+          }
+          ${
+            nextId === 'tutor'
+              ? `<button onclick="selectTab('tutor')" class="px-5 py-2.5 rounded-xl bg-ink hover:bg-stone-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                   🎙️ Practice with AI Tutor →
+                 </button>`
+              : `<button onclick="selectTab(${nextId})" class="px-5 py-2.5 rounded-xl bg-french hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                   Next: Leçon ${nextId} →
+                 </button>`
+          }
+        </div>
+      `;
+    }
+
+    function renderMain() {
+      if (searchQuery.length > 0) {
+        renderSearchResults();
+        return;
+      }
+      if (activeTab === 'tutor') {
+        renderTutorMode();
+        return;
+      }
+      if (activeTab === 'quiz') {
+        renderQuizMode();
+        return;
+      }
+      const lesson = LESSONS.find((l) => l.id === activeTab) || LESSONS[0];
+      renderLesson(lesson);
+    }
+
+    // Initialize App
+    window.onload = function () {
+      populateVoices();
+      renderSidebar();
+      renderMain();
+    };
+  </script>
+</body>
+</html>
