@@ -130,10 +130,10 @@
             <select
               id="voiceSelect"
               onchange="handleVoiceChange(this.value)"
-              class="bg-transparent text-xs font-medium text-ink focus:outline-none max-w-[130px] sm:max-w-[165px] truncate cursor-pointer"
+              class="bg-transparent text-xs font-medium text-ink focus:outline-none max-w-[145px] sm:max-w-[180px] truncate cursor-pointer"
               title="Choose French Voice"
             >
-              <option value="">Auto (fr-FR)</option>
+              <option value="fr-FR-default" selected>🇫🇷 Français (fr-FR)</option>
             </select>
           </div>
 
@@ -807,7 +807,7 @@
     let hideTranslations = false;
     let searchQuery = "";
     let speechRate = 1.0;
-    let selectedVoiceURI = "";
+    let selectedVoiceURI = "fr-FR-default";
     let availableFrenchVoices = [];
     let availableAllVoices = [];
     let revealedCards = new Set();
@@ -838,18 +838,39 @@
     let isTutorRecording = false;
 
     // =========================================================================
-    // 4. MULTI-VOICE SPEECH SYNTHESIS (FRENCH, ENGLISH, KHMER)
+    // 4. MULTI-VOICE SPEECH SYNTHESIS (DEFAULT: FRANÇAIS fr-FR + ONLINE FALLBACK)
     // =========================================================================
+    function getBestFranceFrenchVoice() {
+      const franceVoices = availableFrenchVoices.filter((v) => {
+        const lang = v.lang.toLowerCase().replace('_', '-');
+        return lang === 'fr-fr';
+      });
+
+      return (
+        franceVoices.find((v) => /google|thomas|am[eé]lie|denise|henri|audrey|aurelie/i.test(v.name)) ||
+        franceVoices[0] ||
+        availableFrenchVoices[0] ||
+        null
+      );
+    }
+
     function populateVoices() {
       if (!('speechSynthesis' in window)) return;
       availableAllVoices = window.speechSynthesis.getVoices();
       availableFrenchVoices = availableAllVoices.filter((v) => v.lang.toLowerCase().startsWith('fr'));
 
+      // Sort standard France French (fr-FR) voices ahead of regional variants (fr-CA, etc.)
+      availableFrenchVoices.sort((a, b) => {
+        const aIsFR = a.lang.toLowerCase().replace('_', '-') === 'fr-fr' ? 0 : 1;
+        const bIsFR = b.lang.toLowerCase().replace('_', '-') === 'fr-fr' ? 0 : 1;
+        return aIsFR - bIsFR;
+      });
+
       const select = document.getElementById('voiceSelect');
       if (!select) return;
 
-      const currentVal = select.value;
-      select.innerHTML = `<option value="">Auto Best (fr-FR)</option>`;
+      const currentVal = selectedVoiceURI || "fr-FR-default";
+      select.innerHTML = `<option value="fr-FR-default">🇫🇷 Français (fr-FR)</option>`;
       availableFrenchVoices.forEach((v) => {
         const opt = document.createElement('option');
         opt.value = v.voiceURI;
@@ -857,16 +878,11 @@
         select.appendChild(opt);
       });
 
-      if (currentVal && availableFrenchVoices.some((v) => v.voiceURI === currentVal)) {
+      if (currentVal !== "fr-FR-default" && availableFrenchVoices.some((v) => v.voiceURI === currentVal)) {
         select.value = currentVal;
-      } else if (availableFrenchVoices.length > 0 && !selectedVoiceURI) {
-        const preferred =
-          availableFrenchVoices.find((v) => v.lang === 'fr-FR' && (v.name.includes('Google') || v.name.includes('Thomas') || v.name.includes('Amelie') || v.name.includes('Denise'))) ||
-          availableFrenchVoices[0];
-        if (preferred) {
-          selectedVoiceURI = preferred.voiceURI;
-          select.value = preferred.voiceURI;
-        }
+      } else {
+        selectedVoiceURI = "fr-FR-default";
+        select.value = "fr-FR-default";
       }
     }
 
@@ -876,7 +892,7 @@
     }
 
     function handleVoiceChange(uri) {
-      selectedVoiceURI = uri;
+      selectedVoiceURI = uri || "fr-FR-default";
       speakFrench("Bonjour et bienvenue !");
     }
 
@@ -906,12 +922,13 @@
       utterance.rate = customRate !== null ? customRate : speechRate;
 
       const chosenVoice =
-        availableFrenchVoices.find((v) => v.voiceURI === selectedVoiceURI) ||
-        availableFrenchVoices.find((v) => v.lang === 'fr-FR') ||
-        availableFrenchVoices[0];
+        selectedVoiceURI === "fr-FR-default"
+          ? getBestFranceFrenchVoice()
+          : availableFrenchVoices.find((v) => v.voiceURI === selectedVoiceURI) || getBestFranceFrenchVoice();
 
       if (chosenVoice) {
         utterance.voice = chosenVoice;
+        utterance.lang = chosenVoice.lang || 'fr-FR';
       }
 
       if (onEndCallback) {
